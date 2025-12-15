@@ -2,7 +2,9 @@
 
 ## Project Overview
 
-This project analyzes sales transaction data from **January 1, 2019** to **December 31, 2019** to derive actionable business insights across customer acquisition, retention, revenue optimization, and marketing effectiveness.
+This project analyzes **toy dataset** of sales transaction data from **January 1, 2019** to **December 31, 2019** to derive actionable business insights across customer acquisition, retention, revenue optimization, and marketing effectiveness.
+
+> **Note:** This is a toy dataset created for educational and analytical purposes as part of a business case study.
 
 ## Entity-Relationship Diagram
 

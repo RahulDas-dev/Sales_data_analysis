@@ -52,6 +52,8 @@ erDiagram
         float Online_Spend
     }
 ```
+<details>
+<summary><strong>Click to view Data Schema, Primary Keys, Foreign Keys, and Cardinality</strong></summary>
 
 ## Data Schema
 
@@ -110,6 +112,8 @@ GST information by product category
 
 ## Dataset Relationships
 
+
+
 ### Primary Keys and Foreign Keys
 
 1. **ONLINE_SALES** (Fact Table)
@@ -139,12 +143,14 @@ GST information by product category
    - Relationship: **No direct FK relationship** with ONLINE_SALES
    - Analytical Join: `Transaction_Date` = `Date` for analysis purposes only
 
-## Cardinality
+### Cardinality
 
 - **ONLINE_SALES ↔ CUSTOMERS_DATA**: Many-to-One via `CustomerID` (Many transactions belong to one customer)
 - **ONLINE_SALES ↔ DISCOUNT_COUPON**: Many-to-One via `Month` + `Product_Category` (Optional - joined analytically, not all transactions use coupons)
 - **ONLINE_SALES ↔ TAX_AMOUNT**: Many-to-One via `Product_Category` (Each product category has one GST rate)
 - **MARKETING_SPEND**: Independent table - joined via `Date` matching for analytical purposes only
+
+</details>
 
 ## Business Questions Analyzed
 

@@ -5,18 +5,18 @@ Analyze customer behavior during high-retention months and suggest ways
 to replicate this success throughout the year.
 """
 
-import sys
-from pathlib import Path
 import warnings
-import pandas as pd
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
 # Suppress FutureWarning for observed parameter
 warnings.filterwarnings("ignore", category=FutureWarning, message=".*observed=False.*")
 
-sys.path.insert(0, str(Path(__file__).parent))
-from analysis import load_and_merge_data
+
+from src.analysis import load_and_merge_data
 
 
 def question_4():
@@ -33,16 +33,10 @@ def question_4():
     # Create cohort analysis
     cohort_df = merged_data.copy()
     cohort_df["period"] = cohort_df["Transaction_Date"].dt.to_period("M")
-    cohort_df["first_period"] = (
-        cohort_df.groupby("CustomerID")["Transaction_Date"]
-        .transform("min")
-        .dt.to_period("M")
-    )
+    cohort_df["first_period"] = cohort_df.groupby("CustomerID")["Transaction_Date"].transform("min").dt.to_period("M")
 
     # Calculate cohort index (months since first purchase)
-    cohort_df["cohort_index"] = (cohort_df["period"] - cohort_df["first_period"]).apply(
-        lambda x: x.n
-    )
+    cohort_df["cohort_index"] = (cohort_df["period"] - cohort_df["first_period"]).apply(lambda x: x.n)
 
     # Create cohort data
     cohort_data = (
@@ -53,15 +47,11 @@ def question_4():
     )
 
     # Get cohort sizes
-    cohort_sizes = cohort_data[cohort_data["cohort_index"] == 0].set_index(
-        "first_period"
-    )["Customer_Count"]
+    cohort_sizes = cohort_data[cohort_data["cohort_index"] == 0].set_index("first_period")["Customer_Count"]
 
     # Calculate retention rate
     cohort_data["cohort_size"] = cohort_data["first_period"].map(cohort_sizes)
-    cohort_data["retention_rate"] = (
-        cohort_data["Customer_Count"] / cohort_data["cohort_size"]
-    )
+    cohort_data["retention_rate"] = cohort_data["Customer_Count"] / cohort_data["cohort_size"]
 
     # Filter for retention only
     retention_only = cohort_data[cohort_data["cohort_index"] > 0]
@@ -77,9 +67,7 @@ def question_4():
     monthly_retention = monthly_retention.sort_values("Month")
 
     # Find strongest and weakest retention
-    strongest_month = monthly_retention.loc[
-        monthly_retention["retention_rate"].idxmax()
-    ]
+    strongest_month = monthly_retention.loc[monthly_retention["retention_rate"].idxmax()]
     weakest_month = monthly_retention.loc[monthly_retention["retention_rate"].idxmin()]
 
     print("\n" + "=" * 80)
@@ -100,9 +88,7 @@ def question_4():
     print("=" * 80)
 
     # Get customers acquired in high-retention month
-    high_retention_customers = merged_data[
-        merged_data["Transaction_Date"].dt.to_period("M") == high_retention_period
-    ]
+    high_retention_customers = merged_data[merged_data["Transaction_Date"].dt.to_period("M") == high_retention_period]
 
     # Analyze their behavior
     print("\nPURCHASE BEHAVIOR (High-Retention Month Cohort):")
@@ -129,31 +115,21 @@ def question_4():
         "Num_Transactions",
     ]
 
-    print(
-        f"   Average Transactions per Customer: {high_acq_analysis['Num_Transactions'].mean():.2f}"
-    )
-    print(
-        f"   Average Total Quantity: {high_acq_analysis['Total_Quantity'].mean():.2f}"
-    )
+    print(f"   Average Transactions per Customer: {high_acq_analysis['Num_Transactions'].mean():.2f}")
+    print(f"   Average Total Quantity: {high_acq_analysis['Total_Quantity'].mean():.2f}")
     print(f"   Average Price per Item: {high_acq_analysis['Avg_Price'].mean():.2f}")
     print(
         f"   Customers Using Coupons: {(high_acq_analysis['Coupon_Usage_Count'] > 0).sum()} / {len(high_acq_analysis)}"
     )
-    print(
-        f"   Coupon Usage Rate: {(high_acq_analysis['Coupon_Usage_Count'] > 0).sum() / len(high_acq_analysis):.2%}"
-    )
-    print(
-        f"   Avg Unique Categories Purchased: {high_acq_analysis['Unique_Categories'].mean():.2f}"
-    )
+    print(f"   Coupon Usage Rate: {(high_acq_analysis['Coupon_Usage_Count'] > 0).sum() / len(high_acq_analysis):.2%}")
+    print(f"   Avg Unique Categories Purchased: {high_acq_analysis['Unique_Categories'].mean():.2f}")
 
     # Compare with weak retention month
     print("\n" + "=" * 80)
     print("COMPARISON: WEAK-RETENTION MONTH COHORT")
     print("=" * 80)
 
-    weak_retention_customers = merged_data[
-        merged_data["Transaction_Date"].dt.to_period("M") == weak_retention_period
-    ]
+    weak_retention_customers = merged_data[merged_data["Transaction_Date"].dt.to_period("M") == weak_retention_period]
 
     print("\nPURCHASE BEHAVIOR (Weak-Retention Month Cohort):")
 
@@ -181,22 +157,14 @@ def question_4():
     ]
 
     print("\nPURCHASE BEHAVIOR (Weak-Retention Month Cohort):")
-    print(
-        f"   Average Transactions per Customer: {weak_acq_analysis['Num_Transactions'].mean():.2f}"
-    )
-    print(
-        f"   Average Total Quantity: {weak_acq_analysis['Total_Quantity'].mean():.2f}"
-    )
+    print(f"   Average Transactions per Customer: {weak_acq_analysis['Num_Transactions'].mean():.2f}")
+    print(f"   Average Total Quantity: {weak_acq_analysis['Total_Quantity'].mean():.2f}")
     print(f"   Average Price per Item: {weak_acq_analysis['Avg_Price'].mean():.2f}")
     print(
         f"   Customers Using Coupons: {(weak_acq_analysis['Coupon_Usage_Count'] > 0).sum()} / {len(weak_acq_analysis)}"
     )
-    print(
-        f"   Coupon Usage Rate: {(weak_acq_analysis['Coupon_Usage_Count'] > 0).sum() / len(weak_acq_analysis):.2%}"
-    )
-    print(
-        f"   Avg Unique Categories Purchased: {weak_acq_analysis['Unique_Categories'].mean():.2f}"
-    )
+    print(f"   Coupon Usage Rate: {(weak_acq_analysis['Coupon_Usage_Count'] > 0).sum() / len(weak_acq_analysis):.2%}")
+    print(f"   Avg Unique Categories Purchased: {weak_acq_analysis['Unique_Categories'].mean():.2f}")
 
     # Calculate differences
     print("\n" + "=" * 80)
@@ -204,17 +172,11 @@ def question_4():
     print("=" * 80)
 
     trans_diff = (
-        (
-            high_acq_analysis["Num_Transactions"].mean()
-            - weak_acq_analysis["Num_Transactions"].mean()
-        )
+        (high_acq_analysis["Num_Transactions"].mean() - weak_acq_analysis["Num_Transactions"].mean())
         / weak_acq_analysis["Num_Transactions"].mean()
     ) * 100
     qty_diff = (
-        (
-            high_acq_analysis["Total_Quantity"].mean()
-            - weak_acq_analysis["Total_Quantity"].mean()
-        )
+        (high_acq_analysis["Total_Quantity"].mean() - weak_acq_analysis["Total_Quantity"].mean())
         / weak_acq_analysis["Total_Quantity"].mean()
     ) * 100
     price_diff = (
@@ -226,10 +188,7 @@ def question_4():
         - ((weak_acq_analysis["Coupon_Usage_Count"] > 0).sum() / len(weak_acq_analysis))
     ) * 100
     cat_diff = (
-        (
-            high_acq_analysis["Unique_Categories"].mean()
-            - weak_acq_analysis["Unique_Categories"].mean()
-        )
+        (high_acq_analysis["Unique_Categories"].mean() - weak_acq_analysis["Unique_Categories"].mean())
         / weak_acq_analysis["Unique_Categories"].mean()
     ) * 100
 
@@ -272,9 +231,7 @@ def question_4():
 
     for gender in gender_category["Gender"].unique():
         print(f"\n  {gender}:")
-        top_cats = gender_category[gender_category["Gender"] == gender].nlargest(
-            3, "Total_Qty"
-        )
+        top_cats = gender_category[gender_category["Gender"] == gender].nlargest(3, "Total_Qty")
         for idx, row in top_cats.iterrows():
             print(
                 f"    - {row['Product_Category']}: {row['Total_Qty']:.0f} units from {row['Num_Customers']} customers"
@@ -283,9 +240,7 @@ def question_4():
     # Top categories by Location
     print("\nCategory Preferences by Location:")
     location_category = (
-        high_retention_customers.groupby(
-            ["Location", "Product_Category"], observed=True
-        )
+        high_retention_customers.groupby(["Location", "Product_Category"], observed=True)
         .agg({"Quantity": "sum", "CustomerID": "nunique"})
         .reset_index()
         .rename(columns={"Quantity": "Total_Qty", "CustomerID": "Num_Customers"})
@@ -293,9 +248,7 @@ def question_4():
 
     for location in location_category["Location"].unique():
         print(f"\n  {location}:")
-        top_cats = location_category[
-            location_category["Location"] == location
-        ].nlargest(3, "Total_Qty")
+        top_cats = location_category[location_category["Location"] == location].nlargest(3, "Total_Qty")
         for idx, row in top_cats.iterrows():
             print(
                 f"    - {row['Product_Category']}: {row['Total_Qty']:.0f} units from {row['Num_Customers']} customers"
@@ -312,9 +265,7 @@ def question_4():
     )
 
     tenure_category = (
-        high_retention_customers.groupby(
-            ["Tenure_Group", "Product_Category"], observed=True
-        )
+        high_retention_customers.groupby(["Tenure_Group", "Product_Category"], observed=True)
         .agg({"Quantity": "sum", "CustomerID": "nunique"})
         .reset_index()
         .rename(columns={"Quantity": "Total_Qty", "CustomerID": "Num_Customers"})
@@ -322,9 +273,7 @@ def question_4():
 
     for tenure in tenure_labels:
         print(f"\n  {tenure}:")
-        top_cats = tenure_category[tenure_category["Tenure_Group"] == tenure].nlargest(
-            3, "Total_Qty"
-        )
+        top_cats = tenure_category[tenure_category["Tenure_Group"] == tenure].nlargest(3, "Total_Qty")
         if len(top_cats) > 0:
             for idx, row in top_cats.iterrows():
                 print(
@@ -377,12 +326,8 @@ def question_4():
 
     # Coupon usage comparison
     coupon_data = [
-        (high_acq_analysis["Coupon_Usage_Count"] > 0).sum()
-        / len(high_acq_analysis)
-        * 100,
-        (weak_acq_analysis["Coupon_Usage_Count"] > 0).sum()
-        / len(weak_acq_analysis)
-        * 100,
+        (high_acq_analysis["Coupon_Usage_Count"] > 0).sum() / len(high_acq_analysis) * 100,
+        (weak_acq_analysis["Coupon_Usage_Count"] > 0).sum() / len(weak_acq_analysis) * 100,
     ]
     axes[1, 0].bar(
         ["High Retention\nMonth", "Low Retention\nMonth"],
@@ -429,9 +374,7 @@ def question_4():
     fig, axes = plt.subplots(1, 2, figsize=(16, 6))
 
     for idx, gender in enumerate(gender_category["Gender"].unique()):
-        data = gender_category[gender_category["Gender"] == gender].nlargest(
-            5, "Total_Qty"
-        )
+        data = gender_category[gender_category["Gender"] == gender].nlargest(5, "Total_Qty")
         axes[idx].barh(
             data["Product_Category"],
             data["Total_Qty"],
@@ -439,9 +382,7 @@ def question_4():
             edgecolor="black",
         )
         axes[idx].set_xlabel("Total Quantity", fontsize=11, fontweight="bold")
-        axes[idx].set_title(
-            f"Top 5 Categories - {gender} Customers", fontsize=12, fontweight="bold"
-        )
+        axes[idx].set_title(f"Top 5 Categories - {gender} Customers", fontsize=12, fontweight="bold")
         axes[idx].grid(axis="x", alpha=0.3)
         for i, v in enumerate(data["Total_Qty"]):
             axes[idx].text(v + 50, i, f"{v:.0f}", va="center", fontweight="bold")
@@ -460,9 +401,7 @@ def question_4():
     axes = axes.flatten()
 
     for idx, location in enumerate(locations):
-        data = location_category[location_category["Location"] == location].nlargest(
-            5, "Total_Qty"
-        )
+        data = location_category[location_category["Location"] == location].nlargest(5, "Total_Qty")
         axes[idx].barh(
             data["Product_Category"],
             data["Total_Qty"],
@@ -474,9 +413,7 @@ def question_4():
         axes[idx].set_title(f"{location}", fontsize=11, fontweight="bold")
         axes[idx].grid(axis="x", alpha=0.3)
         for i, v in enumerate(data["Total_Qty"]):
-            axes[idx].text(
-                v + 30, i, f"{v:.0f}", va="center", fontsize=9, fontweight="bold"
-            )
+            axes[idx].text(v + 30, i, f"{v:.0f}", va="center", fontsize=9, fontweight="bold")
 
     # Hide extra subplot if needed
     if len(locations) < 6:
@@ -502,9 +439,7 @@ def question_4():
 
     colors = ["#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A"]
     for idx, tenure in enumerate(tenure_labels):
-        data = tenure_category[tenure_category["Tenure_Group"] == tenure].nlargest(
-            5, "Total_Qty"
-        )
+        data = tenure_category[tenure_category["Tenure_Group"] == tenure].nlargest(5, "Total_Qty")
         if len(data) > 0:
             axes[idx].barh(
                 data["Product_Category"],
@@ -517,9 +452,7 @@ def question_4():
             axes[idx].set_title(f"Tenure: {tenure}", fontsize=11, fontweight="bold")
             axes[idx].grid(axis="x", alpha=0.3)
             for i, v in enumerate(data["Total_Qty"]):
-                axes[idx].text(
-                    v + 20, i, f"{v:.0f}", va="center", fontsize=9, fontweight="bold"
-                )
+                axes[idx].text(v + 20, i, f"{v:.0f}", va="center", fontsize=9, fontweight="bold")
         else:
             axes[idx].text(0.5, 0.5, "No Data", ha="center", va="center", fontsize=12)
             axes[idx].set_title(f"Tenure: {tenure}", fontsize=11, fontweight="bold")
@@ -550,15 +483,10 @@ def question_4():
     )
 
     # Get top 10 categories
-    top_cats = (
-        high_retention_customers.groupby("Product_Category")["Quantity"]
-        .sum()
-        .nlargest(10)
-        .index
-    )
+    top_cats = high_retention_customers.groupby("Product_Category")["Quantity"].sum().nlargest(10).index
     gender_cat_matrix = gender_cat_matrix.loc[top_cats]
 
-    fig, ax = plt.subplots(figsize=(10, 8))
+    _fig, ax = plt.subplots(figsize=(10, 8))
     sns.heatmap(
         gender_cat_matrix,
         annot=True,

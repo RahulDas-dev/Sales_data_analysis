@@ -1,13 +1,14 @@
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
 import warnings
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
 
 warnings.filterwarnings("ignore")
 
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 """
 Question 8: Marketing Spend vs Revenue ROI Analysis
@@ -34,9 +35,7 @@ def question_8():
     print("=" * 100 + "\n")
 
     # Load Marketing Spend data
-    dataset_dir = Path(
-        "C:/Users/rdas6/OneDrive/Desktop/codespace/scaler/Business_case_study_1/datasets"
-    )
+    dataset_dir = Path("C:/Users/rdas6/OneDrive/Desktop/codespace/scaler/Business_case_study_1/datasets")
     marketing_spend = pd.read_csv(dataset_dir / "Marketing_Spend.csv")
     marketing_spend["Date"] = pd.to_datetime(marketing_spend["Date"])
     marketing_spend["Month"] = marketing_spend["Date"].dt.to_period("M")
@@ -46,9 +45,7 @@ def question_8():
 
     # Calculate revenue per transaction
     merged_data["Transaction_Revenue"] = (
-        merged_data["Quantity"] * merged_data["Avg_Price"]
-        + merged_data["Delivery_Charges"]
-        + merged_data["GST"]
+        merged_data["Quantity"] * merged_data["Avg_Price"] + merged_data["Delivery_Charges"] + merged_data["GST"]
     )
 
     # Group by month to get total revenue
@@ -74,26 +71,18 @@ def question_8():
     print(
         f"  - Revenue range: ${monthly_revenue['Total_Revenue'].min():,.2f} - ${monthly_revenue['Total_Revenue'].max():,.2f}"
     )
-    print(
-        f"  - Average monthly revenue: ${monthly_revenue['Total_Revenue'].mean():,.2f}"
-    )
+    print(f"  - Average monthly revenue: ${monthly_revenue['Total_Revenue'].mean():,.2f}")
 
     # Calculate monthly marketing spend
     print("\nSTEP 2: Calculate Monthly Marketing Spend")
     print("-" * 100)
 
     monthly_marketing = (
-        marketing_spend.groupby("Month")
-        .agg({"Offline_Spend": "sum", "Online_Spend": "sum"})
-        .reset_index()
+        marketing_spend.groupby("Month").agg({"Offline_Spend": "sum", "Online_Spend": "sum"}).reset_index()
     )
 
-    monthly_marketing["Total_Spend"] = (
-        monthly_marketing["Offline_Spend"] + monthly_marketing["Online_Spend"]
-    )
-    monthly_marketing["Online_Pct"] = (
-        monthly_marketing["Online_Spend"] / monthly_marketing["Total_Spend"] * 100
-    )
+    monthly_marketing["Total_Spend"] = monthly_marketing["Offline_Spend"] + monthly_marketing["Online_Spend"]
+    monthly_marketing["Online_Pct"] = monthly_marketing["Online_Spend"] / monthly_marketing["Total_Spend"] * 100
 
     print("\nMonthly Marketing Spend Summary:")
     print(f"  - Total months: {len(monthly_marketing)}")
@@ -101,42 +90,25 @@ def question_8():
         f"  - Total spend range: ${monthly_marketing['Total_Spend'].min():,.2f} - ${monthly_marketing['Total_Spend'].max():,.2f}"
     )
     print(f"  - Average monthly spend: ${monthly_marketing['Total_Spend'].mean():,.2f}")
-    print(
-        f"  - Online vs Offline avg: {monthly_marketing['Online_Pct'].mean():.1f}% online"
-    )
+    print(f"  - Online vs Offline avg: {monthly_marketing['Online_Pct'].mean():.1f}% online")
 
     # Merge revenue and marketing spend
     print("\nSTEP 3: Calculate ROI Metrics")
     print("-" * 100)
 
-    monthly_metrics = pd.merge(
-        monthly_revenue, monthly_marketing, on="Month", how="inner"
-    )
+    monthly_metrics = pd.merge(monthly_revenue, monthly_marketing, on="Month", how="inner")
 
     # Calculate ROI metrics
-    monthly_metrics["ROI_Ratio"] = (
-        monthly_metrics["Total_Revenue"] / monthly_metrics["Total_Spend"]
-    )
-    monthly_metrics["ROAS"] = (
-        monthly_metrics["Total_Revenue"] / monthly_metrics["Total_Spend"]
-    )  # Return on Ad Spend
-    monthly_metrics["Cost_Per_Transaction"] = (
-        monthly_metrics["Total_Spend"] / monthly_metrics["Num_Transactions"]
-    )
-    monthly_metrics["Cost_Per_Customer"] = (
-        monthly_metrics["Total_Spend"] / monthly_metrics["Unique_Customers"]
-    )
-    monthly_metrics["Revenue_Per_Customer"] = (
-        monthly_metrics["Total_Revenue"] / monthly_metrics["Unique_Customers"]
-    )
-    monthly_metrics["Revenue_Per_Transaction"] = (
-        monthly_metrics["Total_Revenue"] / monthly_metrics["Num_Transactions"]
-    )
+    monthly_metrics["ROI_Ratio"] = monthly_metrics["Total_Revenue"] / monthly_metrics["Total_Spend"]
+    monthly_metrics["ROAS"] = monthly_metrics["Total_Revenue"] / monthly_metrics["Total_Spend"]  # Return on Ad Spend
+    monthly_metrics["Cost_Per_Transaction"] = monthly_metrics["Total_Spend"] / monthly_metrics["Num_Transactions"]
+    monthly_metrics["Cost_Per_Customer"] = monthly_metrics["Total_Spend"] / monthly_metrics["Unique_Customers"]
+    monthly_metrics["Revenue_Per_Customer"] = monthly_metrics["Total_Revenue"] / monthly_metrics["Unique_Customers"]
+    monthly_metrics["Revenue_Per_Transaction"] = monthly_metrics["Total_Revenue"] / monthly_metrics["Num_Transactions"]
 
     # Calculate Spend Efficiency
     monthly_metrics["Spend_Efficiency"] = (
-        monthly_metrics["Revenue_Per_Transaction"]
-        / monthly_metrics["Cost_Per_Transaction"]
+        monthly_metrics["Revenue_Per_Transaction"] / monthly_metrics["Cost_Per_Transaction"]
     )
 
     print("\nROI Metrics Calculated:")
@@ -156,19 +128,15 @@ def question_8():
     roi_std = monthly_metrics["ROI_Ratio"].std()
 
     monthly_metrics["ROI_Category"] = "Normal"
-    monthly_metrics.loc[
-        monthly_metrics["ROI_Ratio"] > roi_mean + roi_std, "ROI_Category"
-    ] = "High ROI"
-    monthly_metrics.loc[
-        monthly_metrics["ROI_Ratio"] < roi_mean - roi_std, "ROI_Category"
-    ] = "Low ROI"
+    monthly_metrics.loc[monthly_metrics["ROI_Ratio"] > roi_mean + roi_std, "ROI_Category"] = "High ROI"
+    monthly_metrics.loc[monthly_metrics["ROI_Ratio"] < roi_mean - roi_std, "ROI_Category"] = "Low ROI"
 
     high_roi = monthly_metrics[monthly_metrics["ROI_Category"] == "High ROI"]
     low_roi = monthly_metrics[monthly_metrics["ROI_Category"] == "Low ROI"]
 
     print(f"\nHigh ROI Months (ROI > {roi_mean + roi_std:.2f}x):")
     if len(high_roi) > 0:
-        for idx, row in high_roi.iterrows():
+        for _idx, row in high_roi.iterrows():
             print(
                 f"  - {row['Month']}: ROI {row['ROI_Ratio']:.2f}x | Spend ${row['Total_Spend']:,.0f} | Revenue ${row['Total_Revenue']:,.0f}"
             )
@@ -177,7 +145,7 @@ def question_8():
 
     print(f"\nLow ROI Months (ROI < {roi_mean - roi_std:.2f}x):")
     if len(low_roi) > 0:
-        for idx, row in low_roi.iterrows():
+        for _idx, row in low_roi.iterrows():
             print(
                 f"  - {row['Month']}: ROI {row['ROI_Ratio']:.2f}x | Spend ${row['Total_Spend']:,.0f} | Revenue ${row['Total_Revenue']:,.0f}"
             )
@@ -210,15 +178,9 @@ def question_8():
         ]
     ].corr()
 
-    print(
-        f"\nSpend vs Revenue Correlation: {correlation_metrics.loc['Total_Spend', 'Total_Revenue']:.3f}"
-    )
-    print(
-        f"Online Spend vs Revenue Correlation: {correlation_metrics.loc['Online_Spend', 'Total_Revenue']:.3f}"
-    )
-    print(
-        f"Offline Spend vs Revenue Correlation: {correlation_metrics.loc['Offline_Spend', 'Total_Revenue']:.3f}"
-    )
+    print(f"\nSpend vs Revenue Correlation: {correlation_metrics.loc['Total_Spend', 'Total_Revenue']:.3f}")
+    print(f"Online Spend vs Revenue Correlation: {correlation_metrics.loc['Online_Spend', 'Total_Revenue']:.3f}")
+    print(f"Offline Spend vs Revenue Correlation: {correlation_metrics.loc['Offline_Spend', 'Total_Revenue']:.3f}")
 
     # ROI Analysis Summary
     roi_analysis = {
@@ -235,9 +197,7 @@ def question_8():
     print("-" * 100)
 
     fig, axes = plt.subplots(2, 2, figsize=(15, 10))
-    fig.suptitle(
-        "Marketing Spend vs Revenue Analysis", fontsize=16, fontweight="bold", y=0.995
-    )
+    fig.suptitle("Marketing Spend vs Revenue Analysis", fontsize=16, fontweight="bold", y=0.995)
 
     # Plot 1: Revenue and Spend Trend
     ax1 = axes[0, 0]
@@ -271,10 +231,7 @@ def question_8():
 
     # Plot 2: ROI by Month
     ax2 = axes[0, 1]
-    colors = [
-        "green" if x > roi_mean else "red" if x < roi_mean else "gray"
-        for x in monthly_metrics["ROI_Ratio"]
-    ]
+    colors = ["green" if x > roi_mean else "red" if x < roi_mean else "gray" for x in monthly_metrics["ROI_Ratio"]]
     ax2.bar(months_str, monthly_metrics["ROI_Ratio"], color=colors, alpha=0.7)
     ax2.axhline(
         y=roi_mean,
@@ -283,17 +240,11 @@ def question_8():
         linewidth=2,
         label=f"Avg ROI ({roi_mean:.2f}x)",
     )
-    ax2.axhline(
-        y=roi_mean + roi_std, color="darkgreen", linestyle=":", linewidth=2, alpha=0.5
-    )
-    ax2.axhline(
-        y=roi_mean - roi_std, color="darkred", linestyle=":", linewidth=2, alpha=0.5
-    )
+    ax2.axhline(y=roi_mean + roi_std, color="darkgreen", linestyle=":", linewidth=2, alpha=0.5)
+    ax2.axhline(y=roi_mean - roi_std, color="darkred", linestyle=":", linewidth=2, alpha=0.5)
     ax2.set_xlabel("Month", fontweight="bold")
     ax2.set_ylabel("ROI Ratio (Revenue/Spend)", fontweight="bold")
-    ax2.set_title(
-        "ROI by Month (Green=Above Average, Red=Below Average)", fontweight="bold"
-    )
+    ax2.set_title("ROI by Month (Green=Above Average, Red=Below Average)", fontweight="bold")
     ax2.legend()
     ax2.grid(alpha=0.3)
     ax2.tick_params(axis="x", rotation=45)
@@ -351,14 +302,12 @@ def question_8():
 
     plt.tight_layout()
     plt.savefig("q8_marketing_roi_analysis.png", dpi=300, bbox_inches="tight")
-    print("\n✓ Saved: q8_marketing_roi_analysis.png")
+    print("\nSaved: q8_marketing_roi_analysis.png")
     plt.close()
 
     # Visualization 2: ROI Components and Efficiency
     fig, axes = plt.subplots(2, 2, figsize=(15, 10))
-    fig.suptitle(
-        "ROI Components and Efficiency Metrics", fontsize=16, fontweight="bold", y=0.995
-    )
+    fig.suptitle("ROI Components and Efficiency Metrics", fontsize=16, fontweight="bold", y=0.995)
 
     # Plot 1: Cost Per Transaction Trend
     ax1 = axes[0, 0]
@@ -408,15 +357,9 @@ def question_8():
 
     # Plot 3: Spend Efficiency (Revenue/Cost per transaction)
     ax3 = axes[1, 0]
-    colors_eff = [
-        "green" if x > 1 else "red" for x in monthly_metrics["Spend_Efficiency"]
-    ]
-    ax3.bar(
-        months_str, monthly_metrics["Spend_Efficiency"], color=colors_eff, alpha=0.7
-    )
-    ax3.axhline(
-        y=1, color="black", linestyle="--", linewidth=2, label="Break-even (1.0x)"
-    )
+    colors_eff = ["green" if x > 1 else "red" for x in monthly_metrics["Spend_Efficiency"]]
+    ax3.bar(months_str, monthly_metrics["Spend_Efficiency"], color=colors_eff, alpha=0.7)
+    ax3.axhline(y=1, color="black", linestyle="--", linewidth=2, label="Break-even (1.0x)")
     ax3.set_xlabel("Month", fontweight="bold")
     ax3.set_ylabel("Spend Efficiency Ratio", fontweight="bold")
     ax3.set_title("Spend Efficiency (Revenue/Cost per Transaction)", fontweight="bold")
@@ -456,7 +399,7 @@ def question_8():
 
     plt.tight_layout()
     plt.savefig("q8_roi_components.png", dpi=300, bbox_inches="tight")
-    print("✓ Saved: q8_roi_components.png")
+    print("Saved: q8_roi_components.png")
     plt.close()
 
     # Visualization 3: Heatmap of Metrics Correlation
@@ -495,7 +438,7 @@ def question_8():
 
     plt.tight_layout()
     plt.savefig("q8_correlation_heatmap.png", dpi=300, bbox_inches="tight")
-    print("✓ Saved: q8_correlation_heatmap.png")
+    print("Saved: q8_correlation_heatmap.png")
     plt.close()
 
     # Key Insights and Recommendations
@@ -535,7 +478,7 @@ A. FOR HIGH ROI MONTHS:
    - Increase budgets during these peak periods (higher ROI = more efficient spend)
    - Document product categories that performed well
    - Track customer acquisition cost (CAC) during these months
-   
+
 B. FOR LOW ROI MONTHS:
    - Conduct root cause analysis (seasonality, competition, external factors)
    - Test alternative marketing channels with smaller budgets
@@ -572,8 +515,7 @@ E. STRATEGIC INSIGHTS:
         normal_count=len(monthly_metrics[monthly_metrics["ROI_Category"] == "Normal"]),
         avg_cpc=monthly_metrics["Cost_Per_Customer"].mean(),
         avg_rpc=monthly_metrics["Revenue_Per_Customer"].mean(),
-        cust_margin=monthly_metrics["Revenue_Per_Customer"].mean()
-        - monthly_metrics["Cost_Per_Customer"].mean(),
+        cust_margin=monthly_metrics["Revenue_Per_Customer"].mean() - monthly_metrics["Cost_Per_Customer"].mean(),
         eff_ratio=monthly_metrics["Spend_Efficiency"].mean(),
         online_pct=avg_online_pct,
         offline_pct=avg_offline_pct,

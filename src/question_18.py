@@ -1,8 +1,9 @@
-import pandas as pd
-import scipy.stats as stats
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
-from analysis import load_and_merge_data
+from scipy import stats
+
+from src.analysis import load_and_merge_data
 
 
 def question_18():
@@ -21,17 +22,11 @@ def question_18():
     print("=" * 100 + "\n")
 
     # Null and Alternative Hypotheses
-    print(
-        "Null Hypothesis (H0): Taxes and delivery charges have no significant effect on customer spending."
-    )
-    print(
-        "Alternative Hypothesis (H1): Taxes and delivery charges have a significant effect on customer spending."
-    )
+    print("Null Hypothesis (H0): Taxes and delivery charges have no significant effect on customer spending.")
+    print("Alternative Hypothesis (H1): Taxes and delivery charges have a significant effect on customer spending.")
 
     # Dynamically adjust labels to match the number of bins
-    num_bins = len(
-        pd.qcut(merged_data["Delivery_Charges"], q=4, duplicates="drop").cat.categories
-    )
+    num_bins = len(pd.qcut(merged_data["Delivery_Charges"], q=4, duplicates="drop").cat.categories)
     labels = ["Tier " + str(i + 1) for i in range(num_bins)]
 
     # Group data by delivery charge tiers and calculate average spending
@@ -53,13 +48,9 @@ def question_18():
 
     # Conclusion
     if p_value < 0.05:
-        print(
-            "Conclusion: Significant effect of taxes and delivery charges on customer spending."
-        )
+        print("Conclusion: Significant effect of taxes and delivery charges on customer spending.")
     else:
-        print(
-            "Conclusion: No significant effect of taxes and delivery charges on customer spending."
-        )
+        print("Conclusion: No significant effect of taxes and delivery charges on customer spending.")
 
     # Visualization
     plt.figure(figsize=(10, 6))

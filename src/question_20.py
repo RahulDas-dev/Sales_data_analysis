@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
-from analysis import load_and_merge_data
+
+from src.analysis import load_and_merge_data
 
 
 def question_20():
@@ -20,9 +21,7 @@ def question_20():
 
     # Calculate Total_Revenue
     merged_data["Total_Revenue"] = (
-        (merged_data["Quantity"] * merged_data["Avg_Price"])
-        + merged_data["Delivery_Charges"]
-        + merged_data["GST"]
+        (merged_data["Quantity"] * merged_data["Avg_Price"]) + merged_data["Delivery_Charges"] + merged_data["GST"]
     )
 
     # Extract day of week from Transaction_Date
@@ -44,9 +43,7 @@ def question_20():
     daily_sales = daily_sales.sort_values("DayOfWeekNum")
 
     # Calculate average revenue per transaction
-    daily_sales["Avg_Revenue_Per_Transaction"] = (
-        daily_sales["Total_Revenue"] / daily_sales["Transaction_ID"]
-    )
+    daily_sales["Avg_Revenue_Per_Transaction"] = daily_sales["Total_Revenue"] / daily_sales["Transaction_ID"]
 
     # Rename columns for clarity
     daily_sales = daily_sales.rename(
@@ -79,21 +76,15 @@ def question_20():
     print(f"\nHigh-Performing Day: {high_performing_day['DayOfWeek']}")
     print(f"  - Total Revenue: ${high_performing_day['Total_Revenue']:,.2f}")
     print(f"  - Transaction Count: {high_performing_day['Transaction_Count']:,}")
-    print(
-        f"  - Average Revenue per Transaction: ${high_performing_day['Avg_Revenue_Per_Transaction']:,.2f}"
-    )
+    print(f"  - Average Revenue per Transaction: ${high_performing_day['Avg_Revenue_Per_Transaction']:,.2f}")
 
     print(f"\nLow-Performing Day: {low_performing_day['DayOfWeek']}")
     print(f"  - Total Revenue: ${low_performing_day['Total_Revenue']:,.2f}")
     print(f"  - Transaction Count: {low_performing_day['Transaction_Count']:,}")
-    print(
-        f"  - Average Revenue per Transaction: ${low_performing_day['Avg_Revenue_Per_Transaction']:,.2f}"
-    )
+    print(f"  - Average Revenue per Transaction: ${low_performing_day['Avg_Revenue_Per_Transaction']:,.2f}")
 
     # Calculate performance metrics
-    revenue_diff = (
-        high_performing_day["Total_Revenue"] - low_performing_day["Total_Revenue"]
-    )
+    revenue_diff = high_performing_day["Total_Revenue"] - low_performing_day["Total_Revenue"]
     revenue_diff_pct = (revenue_diff / low_performing_day["Total_Revenue"]) * 100
 
     print("\nPerformance Gap:")
@@ -101,7 +92,7 @@ def question_20():
     print("\n")
 
     # Create visualizations
-    fig, axes = plt.subplots(2, 2, figsize=(16, 12))
+    _fig, axes = plt.subplots(2, 2, figsize=(16, 12))
 
     # Plot 1: Total Revenue by Day of Week
     sns.barplot(
@@ -132,9 +123,7 @@ def question_20():
         legend=False,
         ax=axes[0, 1],
     )
-    axes[0, 1].set_title(
-        "Transaction Count by Day of Week", fontsize=14, fontweight="bold"
-    )
+    axes[0, 1].set_title("Transaction Count by Day of Week", fontsize=14, fontweight="bold")
     axes[0, 1].set_xlabel("Day of Week")
     axes[0, 1].set_ylabel("Transaction Count")
     axes[0, 1].tick_params(axis="x", rotation=45)
@@ -153,9 +142,7 @@ def question_20():
         legend=False,
         ax=axes[1, 0],
     )
-    axes[1, 0].set_title(
-        "Average Revenue per Transaction by Day of Week", fontsize=14, fontweight="bold"
-    )
+    axes[1, 0].set_title("Average Revenue per Transaction by Day of Week", fontsize=14, fontweight="bold")
     axes[1, 0].set_xlabel("Day of Week")
     axes[1, 0].set_ylabel("Average Revenue per Transaction ($)")
     axes[1, 0].tick_params(axis="x", rotation=45)
@@ -174,9 +161,7 @@ def question_20():
         legend=False,
         ax=axes[1, 1],
     )
-    axes[1, 1].set_title(
-        "Total Quantity Sold by Day of Week", fontsize=14, fontweight="bold"
-    )
+    axes[1, 1].set_title("Total Quantity Sold by Day of Week", fontsize=14, fontweight="bold")
     axes[1, 1].set_xlabel("Day of Week")
     axes[1, 1].set_ylabel("Total Quantity")
     axes[1, 1].tick_params(axis="x", rotation=45)
@@ -194,9 +179,7 @@ def question_20():
     print("=" * 100 + "\n")
 
     print("1. PROMOTIONAL STRATEGIES:")
-    print(
-        f"   - Offer special discounts or flash sales on {low_performing_day['DayOfWeek']}s"
-    )
+    print(f"   - Offer special discounts or flash sales on {low_performing_day['DayOfWeek']}s")
     print("   - Create 'Day-of-the-Week' exclusive deals to drive traffic")
     print("   - Launch limited-time offers to create urgency")
 
@@ -211,9 +194,7 @@ def question_20():
     print("   - Offer free delivery or reduced delivery charges on slower days")
 
     print("\n4. OPERATIONAL OPTIMIZATION:")
-    print(
-        f"   - Analyze why {high_performing_day['DayOfWeek']}s perform better and replicate those factors"
-    )
+    print(f"   - Analyze why {high_performing_day['DayOfWeek']}s perform better and replicate those factors")
     print("   - Consider staffing adjustments based on daily patterns")
     print("   - Optimize inventory availability for high-demand days")
 

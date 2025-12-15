@@ -53,44 +53,6 @@ erDiagram
     }
 ```
 
-## Dataset Relationships
-
-### Primary Keys and Foreign Keys
-
-1. **ONLINE_SALES** (Fact Table)
-   - Primary Keys: `Transaction_ID`
-   - Foreign Keys: 
-     - `CustomerID` → CUSTOMERS_DATA.CustomerID
-     - `Product_Category` → TAX_AMOUNT.Product_Category
-   - Analytical Joins (not FK constraints):
-     - `Transaction_Date (Month)` + `Product_Category` → DISCOUNT_COUPON (Month, Product_Category)
-     - Note: `Coupon_Status` is just an indicator field, not a foreign key
-
-2. **CUSTOMERS_DATA** (Dimension Table)
-   - Primary Key: `CustomerID`
-   - Relationship: One customer can have many transactions (1:N)
-
-3. **DISCOUNT_COUPON** (Dimension Table)
-   - Composite Primary Key: `Month`, `Product_Category`
-   - Relationship: Joined with ONLINE_SALES using month extracted from `Transaction_Date` and `Product_Category`
-   - Note: Optional relationship - not all transactions use discount coupons
-
-4. **TAX_AMOUNT** (Dimension Table)
-   - Primary Key: `Product_Category`
-   - Relationship: Each product category has one GST rate (1:N with ONLINE_SALES)
-
-5. **MARKETING_SPEND** (Independent Dimension Table)
-   - Primary Key: `Date`
-   - Relationship: **No direct FK relationship** with ONLINE_SALES
-   - Analytical Join: `Transaction_Date` = `Date` for analysis purposes only
-
-## Cardinality
-
-- **ONLINE_SALES ↔ CUSTOMERS_DATA**: Many-to-One via `CustomerID` (Many transactions belong to one customer)
-- **ONLINE_SALES ↔ DISCOUNT_COUPON**: Many-to-One via `Month` + `Product_Category` (Optional - joined analytically, not all transactions use coupons)
-- **ONLINE_SALES ↔ TAX_AMOUNT**: Many-to-One via `Product_Category` (Each product category has one GST rate)
-- **MARKETING_SPEND**: Independent table - joined via `Date` matching for analytical purposes only
-
 ## Data Schema
 
 ### 1. Online_Sales.csv (Fact Table)
@@ -145,6 +107,44 @@ GST information by product category
 |--------|------|-------------|
 | Product_Category | String | Product category |
 | GST | Float | GST percentage |
+
+## Dataset Relationships
+
+### Primary Keys and Foreign Keys
+
+1. **ONLINE_SALES** (Fact Table)
+   - Primary Keys: `Transaction_ID`
+   - Foreign Keys: 
+     - `CustomerID` → CUSTOMERS_DATA.CustomerID
+     - `Product_Category` → TAX_AMOUNT.Product_Category
+   - Analytical Joins (not FK constraints):
+     - `Transaction_Date (Month)` + `Product_Category` → DISCOUNT_COUPON (Month, Product_Category)
+     - Note: `Coupon_Status` is just an indicator field, not a foreign key
+
+2. **CUSTOMERS_DATA** (Dimension Table)
+   - Primary Key: `CustomerID`
+   - Relationship: One customer can have many transactions (1:N)
+
+3. **DISCOUNT_COUPON** (Dimension Table)
+   - Composite Primary Key: `Month`, `Product_Category`
+   - Relationship: Joined with ONLINE_SALES using month extracted from `Transaction_Date` and `Product_Category`
+   - Note: Optional relationship - not all transactions use discount coupons
+
+4. **TAX_AMOUNT** (Dimension Table)
+   - Primary Key: `Product_Category`
+   - Relationship: Each product category has one GST rate (1:N with ONLINE_SALES)
+
+5. **MARKETING_SPEND** (Independent Dimension Table)
+   - Primary Key: `Date`
+   - Relationship: **No direct FK relationship** with ONLINE_SALES
+   - Analytical Join: `Transaction_Date` = `Date` for analysis purposes only
+
+## Cardinality
+
+- **ONLINE_SALES ↔ CUSTOMERS_DATA**: Many-to-One via `CustomerID` (Many transactions belong to one customer)
+- **ONLINE_SALES ↔ DISCOUNT_COUPON**: Many-to-One via `Month` + `Product_Category` (Optional - joined analytically, not all transactions use coupons)
+- **ONLINE_SALES ↔ TAX_AMOUNT**: Many-to-One via `Product_Category` (Each product category has one GST rate)
+- **MARKETING_SPEND**: Independent table - joined via `Date` matching for analytical purposes only
 
 ## Business Questions Analyzed
 

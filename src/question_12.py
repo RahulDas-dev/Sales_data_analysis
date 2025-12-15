@@ -1,8 +1,8 @@
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 
 def question_12():
@@ -22,18 +22,14 @@ def question_12():
 
     # Create a 'CohortMonth' column based on the first purchase month
     merged_data["CohortMonth"] = (
-        merged_data.groupby("CustomerID")["Transaction_Date"]
-        .transform("min")
-        .dt.to_period("M")
+        merged_data.groupby("CustomerID")["Transaction_Date"].transform("min").dt.to_period("M")
     )
 
     # Create a 'TransactionMonth' column
     merged_data["TransactionMonth"] = merged_data["Transaction_Date"].dt.to_period("M")
 
     # Calculate the Cohort Index
-    merged_data["CohortIndex"] = (
-        merged_data["TransactionMonth"] - merged_data["CohortMonth"]
-    ).apply(lambda x: x.n) + 1
+    merged_data["CohortIndex"] = (merged_data["TransactionMonth"] - merged_data["CohortMonth"]).apply(lambda x: x.n) + 1
 
     # Group by CohortMonth and CohortIndex to calculate retention
     cohort_data = (
@@ -44,9 +40,7 @@ def question_12():
     )
 
     # Pivot the data to create a retention matrix
-    cohort_pivot = cohort_data.pivot(
-        index="CohortMonth", columns="CohortIndex", values="CustomerCount"
-    )
+    cohort_pivot = cohort_data.pivot(index="CohortMonth", columns="CohortIndex", values="CustomerCount")
 
     # Calculate retention rates
     cohort_size = cohort_pivot.iloc[:, 0]
@@ -69,18 +63,14 @@ def question_12():
     plt.ylabel("Cohort Month", fontweight="bold")
     plt.tight_layout()
     plt.savefig("plots/q12_cohort_retention.png", dpi=300, bbox_inches="tight")
-    print("\n✓ Saved: plots/q12_cohort_retention.png")
+    print("\nSaved: plots/q12_cohort_retention.png")
     plt.show()
 
     # Strategic Recommendations
     print("\nStrategic Recommendations:")
-    print(
-        "- Focus on improving retention rates for early cohorts with targeted campaigns."
-    )
+    print("- Focus on improving retention rates for early cohorts with targeted campaigns.")
     print("- Identify and replicate strategies used in high-retention cohorts.")
-    print(
-        "- Address drop-offs in retention by analyzing customer feedback and behavior."
-    )
+    print("- Address drop-offs in retention by analyzing customer feedback and behavior.")
 
     return retention_matrix
 

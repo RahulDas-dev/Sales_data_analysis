@@ -1,11 +1,12 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
 import warnings
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
 
 warnings.filterwarnings("ignore")
 
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 """
 Question 10: Customer Segmentation using RFM Analysis
@@ -46,28 +47,21 @@ def question_10():
 
     # Assign RFM scores
     rfm["R_Score"] = pd.qcut(rfm["Recency"], 4, labels=[4, 3, 2, 1])
-    rfm["F_Score"] = pd.qcut(
-        rfm["Frequency"].rank(method="first"), 4, labels=[1, 2, 3, 4]
-    )
+    rfm["F_Score"] = pd.qcut(rfm["Frequency"].rank(method="first"), 4, labels=[1, 2, 3, 4])
     rfm["M_Score"] = pd.qcut(rfm["Monetary"], 4, labels=[1, 2, 3, 4])
 
     # Combine RFM scores
-    rfm["RFM_Score"] = (
-        rfm["R_Score"].astype(str)
-        + rfm["F_Score"].astype(str)
-        + rfm["M_Score"].astype(str)
-    )
+    rfm["RFM_Score"] = rfm["R_Score"].astype(str) + rfm["F_Score"].astype(str) + rfm["M_Score"].astype(str)
 
     # Segment customers based on RFM scores
-    def segment_customer(row):
+    def segment_customer(row) -> str:
         if row["RFM_Score"] in ["444", "443", "434", "344"]:
             return "Premium"
-        elif row["RFM_Score"] in ["333", "334", "343", "433"]:
+        if row["RFM_Score"] in ["333", "334", "343", "433"]:
             return "Gold"
-        elif row["RFM_Score"] in ["222", "223", "232", "322"]:
+        if row["RFM_Score"] in ["222", "223", "232", "322"]:
             return "Silver"
-        else:
-            return "Standard"
+        return "Standard"
 
     rfm["Segment"] = rfm.apply(segment_customer, axis=1)
 
@@ -88,7 +82,7 @@ def question_10():
     print(segment_summary)
 
     # Combined Visualization: Segment Distribution and Monetary Value
-    fig, axes = plt.subplots(1, 2, figsize=(18, 6))
+    _fig, axes = plt.subplots(1, 2, figsize=(18, 6))
 
     # Plot 1: Segment Distribution
     sns.barplot(
@@ -112,15 +106,13 @@ def question_10():
         palette="coolwarm",
         legend=False,
     )
-    axes[1].set_title(
-        "Average Monetary Value by Segment", fontsize=14, fontweight="bold"
-    )
+    axes[1].set_title("Average Monetary Value by Segment", fontsize=14, fontweight="bold")
     axes[1].set_xlabel("Segment", fontweight="bold")
     axes[1].set_ylabel("Average Monetary Value ($)", fontweight="bold")
 
     plt.tight_layout()
     plt.savefig("q10_combined_visualization.png", dpi=300, bbox_inches="tight")
-    print("\n✓ Saved: q10_combined_visualization.png")
+    print("\nSaved: q10_combined_visualization.png")
     plt.show()
 
     # Strategic Recommendations

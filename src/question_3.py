@@ -5,13 +5,12 @@ Identify periods with the strongest and weakest retention rates.
 What strategies could be implemented to improve retention during weaker months?
 """
 
-import sys
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-sys.path.insert(0, str(Path(__file__).parent))
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 
 def question_3():
@@ -27,16 +26,10 @@ def question_3():
     # Create copy for cohort analysis
     cohort_df = merged_data.copy()
     cohort_df["period"] = cohort_df["Transaction_Date"].dt.to_period("M")
-    cohort_df["first_period"] = (
-        cohort_df.groupby("CustomerID")["Transaction_Date"]
-        .transform("min")
-        .dt.to_period("M")
-    )
+    cohort_df["first_period"] = cohort_df.groupby("CustomerID")["Transaction_Date"].transform("min").dt.to_period("M")
 
     # Calculate cohort index (months since first purchase)
-    cohort_df["cohort_index"] = (cohort_df["period"] - cohort_df["first_period"]).apply(
-        lambda x: x.n
-    )
+    cohort_df["cohort_index"] = (cohort_df["period"] - cohort_df["first_period"]).apply(lambda x: x.n)
 
     # Create cohort data
     cohort_data = (
@@ -47,15 +40,11 @@ def question_3():
     )
 
     # Get cohort sizes (customers acquired in first month)
-    cohort_sizes = cohort_data[cohort_data["cohort_index"] == 0].set_index(
-        "first_period"
-    )["Customer_Count"]
+    cohort_sizes = cohort_data[cohort_data["cohort_index"] == 0].set_index("first_period")["Customer_Count"]
 
     # Calculate retention rate
     cohort_data["cohort_size"] = cohort_data["first_period"].map(cohort_sizes)
-    cohort_data["retention_rate"] = (
-        cohort_data["Customer_Count"] / cohort_data["cohort_size"]
-    )
+    cohort_data["retention_rate"] = cohort_data["Customer_Count"] / cohort_data["cohort_size"]
 
     # Filter for retention only (exclude acquisition month)
     retention_only = cohort_data[cohort_data["cohort_index"] > 0]
@@ -74,15 +63,15 @@ def question_3():
     strongest = monthly_retention.loc[monthly_retention["retention_rate"].idxmax()]
     weakest = monthly_retention.loc[monthly_retention["retention_rate"].idxmin()]
 
-    print("\n🔝 STRONGEST RETENTION PERIOD:")
+    print("\nSTRONGEST RETENTION PERIOD:")
     print(f"   Month: {strongest['Month']}")
     print(f"   Retention Rate: {strongest['retention_rate']:.2%}")
 
-    print("\n🔻 WEAKEST RETENTION PERIOD:")
+    print("\n WEAKEST RETENTION PERIOD:")
     print(f"   Month: {weakest['Month']}")
     print(f"   Retention Rate: {weakest['retention_rate']:.2%}")
 
-    print("\n📊 Monthly Retention Rates by Cohort:")
+    print("\n Monthly Retention Rates by Cohort:")
     print(monthly_retention.to_string(index=False))
 
     # Visualize retention rates
@@ -96,18 +85,14 @@ def question_3():
         markersize=8,
         color="steelblue",
     )
-    ax.set_title(
-        "Monthly Customer Retention Rate by Cohort", fontsize=14, fontweight="bold"
-    )
+    ax.set_title("Monthly Customer Retention Rate by Cohort", fontsize=14, fontweight="bold")
     ax.set_xlabel("Acquisition Month", fontsize=12)
     ax.set_ylabel("Retention Rate (%)", fontsize=12)
     ax.grid(True, alpha=0.3)
     ax.set_ylim([0, 100])
     plt.xticks(rotation=45)
     plt.tight_layout()
-    plt.savefig(
-        Path(__file__).parent / "q3_retention_rates.png", dpi=300, bbox_inches="tight"
-    )
+    plt.savefig(Path(__file__).parent / "q3_retention_rates.png", dpi=300, bbox_inches="tight")
     plt.show()
 
     # Create cohort table (heatmap)
@@ -115,7 +100,7 @@ def question_3():
         index="first_period", columns="cohort_index", values="retention_rate"
     )
 
-    fig, ax = plt.subplots(figsize=(14, 8))
+    _fig, ax = plt.subplots(figsize=(14, 8))
     sns.heatmap(
         cohort_pivot * 100,
         annot=True,
@@ -126,19 +111,15 @@ def question_3():
         vmin=0,
         vmax=100,
     )
-    ax.set_title(
-        "Customer Retention Cohort Heatmap (%)", fontsize=14, fontweight="bold"
-    )
+    ax.set_title("Customer Retention Cohort Heatmap (%)", fontsize=14, fontweight="bold")
     ax.set_xlabel("Months Since Acquisition", fontsize=12)
     ax.set_ylabel("Acquisition Month", fontsize=12)
     plt.tight_layout()
-    plt.savefig(
-        Path(__file__).parent / "q3_cohort_heatmap.png", dpi=300, bbox_inches="tight"
-    )
+    plt.savefig(Path(__file__).parent / "q3_cohort_heatmap.png", dpi=300, bbox_inches="tight")
     plt.show()
 
     # Strategies to improve weak retention
-    print("\n💡 STRATEGIES TO IMPROVE RETENTION:")
+    print("\nSTRATEGIES TO IMPROVE RETENTION:")
     strategies = [
         "1. Implement personalized email/SMS campaigns in the first 90 days",
         "2. Create loyalty programs with early incentives",

@@ -5,15 +5,14 @@ What strategies could be implemented to address the fluctuations and ensure
 consistent growth throughout the year?
 """
 
-import sys
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 
-sys.path.insert(0, str(Path(__file__).parent))
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 
-def question_1():
+def question_1() -> None:
     """
     Find highest and lowest acquisition months and recommend strategies
     """
@@ -24,9 +23,7 @@ def question_1():
     merged_data = load_and_merge_data()
 
     # Get first purchase date for each customer
-    first_purchase = (
-        merged_data.groupby("CustomerID")["Transaction_Date"].min().reset_index()
-    )
+    first_purchase = merged_data.groupby("CustomerID")["Transaction_Date"].min().reset_index()
     first_purchase.columns = ["CustomerID", "First_Purchase_Date"]
 
     # Extract month from first purchase date
@@ -41,40 +38,29 @@ def question_1():
     highest_count = acquisition_counts.max()
     lowest_count = acquisition_counts.min()
 
-    print("\n🎯 FINDINGS:")
-    print(
-        f"   Highest Acquisition Month: {highest_month} with {highest_count} new customers"
-    )
-    print(
-        f"   Lowest Acquisition Month: {lowest_month} with {lowest_count} new customers"
-    )
+    print("\nFINDINGS:")
+    print(f"Highest Acquisition Month: {highest_month} with {highest_count} new customers")
+    print(f"Lowest Acquisition Month: {lowest_month} with {lowest_count} new customers")
 
-    print("\n📊 Monthly Acquisition Counts:")
+    print("\nMonthly Acquisition Counts:")
     print(acquisition_counts.sort_index())
 
     # High value acquisitions (above 75th percentile)
     percentile_75 = acquisition_counts.quantile(0.75)
     high_value_months = acquisition_counts[acquisition_counts > percentile_75]
 
-    print(f"\n🔥 HIGH VALUE ACQUISITIONS (> 75th Percentile: {percentile_75:.0f}):")
+    print(f"\nHIGH VALUE ACQUISITIONS (> 75th Percentile: {percentile_75:.0f}):")
     for month, count in high_value_months.sort_values(ascending=False).items():
         pct_above = ((count - percentile_75) / percentile_75) * 100
-        print(
-            f"   {month}: {count} customers (+{pct_above:.1f}% above 75th percentile)"
-        )
+        print(f"   {month}: {count} customers (+{pct_above:.1f}% above 75th percentile)")
 
     # Visualize
-    fig, ax = plt.subplots(figsize=(12, 5))
+    _fig, ax = plt.subplots(figsize=(12, 5))
 
     # Color code: high value (>75th percentile) vs normal
-    colors = [
-        "darkgreen" if count > percentile_75 else "steelblue"
-        for count in acquisition_counts.values
-    ]
+    colors = ["darkgreen" if count > percentile_75 else "steelblue" for count in acquisition_counts.values]
 
-    acquisition_counts.sort_index().plot(
-        kind="bar", ax=ax, color=colors, edgecolor="black", alpha=0.7
-    )
+    acquisition_counts.sort_index().plot(kind="bar", ax=ax, color=colors, edgecolor="black", alpha=0.7)
     ax.axhline(
         y=percentile_75,
         color="red",
@@ -101,7 +87,7 @@ def question_1():
     plt.show()
 
     # Strategies
-    print("\n💡 STRATEGIES TO ADDRESS FLUCTUATIONS:")
+    print("\nSTRATEGIES TO ADDRESS FLUCTUATIONS:")
     strategies = [
         "1. Run special promotions and loyalty rewards during low-acquisition months",
         "2. Use content marketing to maintain engagement during slower periods",
@@ -112,8 +98,6 @@ def question_1():
     ]
     for strategy in strategies:
         print(f"   {strategy}")
-
-    return acquisition_counts
 
 
 if __name__ == "__main__":

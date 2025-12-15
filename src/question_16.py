@@ -1,6 +1,6 @@
-import scipy.stats as stats
+from scipy import stats
 
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 
 def question_16():
@@ -19,9 +19,7 @@ def question_16():
     print("=" * 100 + "\n")
 
     # Null and Alternative Hypotheses
-    print(
-        "Null Hypothesis (H0): There is no significant relationship between customer tenure and purchase frequency."
-    )
+    print("Null Hypothesis (H0): There is no significant relationship between customer tenure and purchase frequency.")
     print(
         "Alternative Hypothesis (H1): There is a significant relationship between customer tenure and purchase frequency."
     )
@@ -34,8 +32,7 @@ def question_16():
     filtered_tenure_data = [
         merged_data[merged_data["Tenure_Months"] == tenure]["Transaction_ID"]
         for tenure in tenure_groups
-        if merged_data[merged_data["Tenure_Months"] == tenure]["Transaction_ID"].count()
-        > 1
+        if merged_data[merged_data["Tenure_Months"] == tenure]["Transaction_ID"].count() > 1
     ]
 
     if len(filtered_tenure_data) < 2:
@@ -48,13 +45,9 @@ def question_16():
 
     # Conclusion
     if p_value < 0.05:
-        print(
-            "Conclusion: Significant relationship between customer tenure and purchase frequency."
-        )
+        print("Conclusion: Significant relationship between customer tenure and purchase frequency.")
     else:
-        print(
-            "Conclusion: No significant relationship between customer tenure and purchase frequency."
-        )
+        print("Conclusion: No significant relationship between customer tenure and purchase frequency.")
 
     # Why One-Way ANOVA?
     print("\nWhy One-Way ANOVA?")

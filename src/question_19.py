@@ -1,6 +1,7 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
-from analysis import load_and_merge_data
+
+from src.analysis import load_and_merge_data
 
 
 def question_19():
@@ -20,9 +21,7 @@ def question_19():
 
     # Calculate Total_Revenue
     merged_data["Total_Revenue"] = (
-        (merged_data["Quantity"] * merged_data["Avg_Price"])
-        + merged_data["Delivery_Charges"]
-        + merged_data["GST"]
+        (merged_data["Quantity"] * merged_data["Avg_Price"]) + merged_data["Delivery_Charges"] + merged_data["GST"]
     )
 
     # Extract month and year from Transaction_Date
@@ -30,11 +29,7 @@ def question_19():
 
     # Group by category, location, and month to calculate total revenue
     seasonal_data = (
-        merged_data.groupby(["Product_Category", "Location", "YearMonth"])[
-            "Total_Revenue"
-        ]
-        .sum()
-        .reset_index()
+        merged_data.groupby(["Product_Category", "Location", "YearMonth"])["Total_Revenue"].sum().reset_index()
     )
 
     # Pivot data for visualization
@@ -50,22 +45,17 @@ def question_19():
 
     # Flatten MultiIndex columns by joining the tuples
     pivot_data.columns = [
-        "_".join(map(str, col)).strip("_") if isinstance(col, tuple) else col
-        for col in pivot_data.columns
+        "_".join(map(str, col)).strip("_") if isinstance(col, tuple) else col for col in pivot_data.columns
     ]
 
     # Convert YearMonth from Period to string for compatibility with seaborn
     seasonal_data["YearMonth"] = seasonal_data["YearMonth"].astype(str)
 
     # Create two separate plots: one for Category, one for Location (stacked vertically)
-    fig, axes = plt.subplots(2, 1, figsize=(14, 12))
+    _fig, axes = plt.subplots(2, 1, figsize=(14, 12))
 
     # Plot 1: Seasonal trends by Product Category
-    category_data = (
-        seasonal_data.groupby(["YearMonth", "Product_Category"])["Total_Revenue"]
-        .sum()
-        .reset_index()
-    )
+    category_data = seasonal_data.groupby(["YearMonth", "Product_Category"])["Total_Revenue"].sum().reset_index()
     sns.lineplot(
         data=category_data,
         x="YearMonth",
@@ -81,11 +71,7 @@ def question_19():
     axes[0].tick_params(axis="x", rotation=45)
 
     # Plot 2: Seasonal trends by Location
-    location_data = (
-        seasonal_data.groupby(["YearMonth", "Location"])["Total_Revenue"]
-        .sum()
-        .reset_index()
-    )
+    location_data = seasonal_data.groupby(["YearMonth", "Location"])["Total_Revenue"].sum().reset_index()
     sns.lineplot(
         data=location_data,
         x="YearMonth",

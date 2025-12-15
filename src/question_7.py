@@ -5,18 +5,18 @@ Identify the top-performing products and analyze the factors driving their succe
 How can this insight inform inventory management and promotional strategies?
 """
 
-import sys
-from pathlib import Path
 import warnings
-import pandas as pd
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
 # Suppress FutureWarning for observed parameter
 warnings.filterwarnings("ignore", category=FutureWarning, message=".*observed=False.*")
 
-sys.path.insert(0, str(Path(__file__).parent))
-from analysis import load_and_merge_data
+
+from src.analysis import load_and_merge_data
 
 
 def question_7():
@@ -31,9 +31,7 @@ def question_7():
 
     # Calculate product-level metrics
     merged_data["Transaction_Revenue"] = (
-        (merged_data["Quantity"] * merged_data["Avg_Price"])
-        + merged_data["Delivery_Charges"]
-        + merged_data["GST"]
+        (merged_data["Quantity"] * merged_data["Avg_Price"]) + merged_data["Delivery_Charges"] + merged_data["GST"]
     )
 
     # Product performance analysis
@@ -120,23 +118,13 @@ def question_7():
     print("\nCorrelation with Total Revenue:")
     correlations = {
         "Avg Price": analysis_metrics["Avg_Price"].corr(analysis_metrics["Revenue"]),
-        "Total Quantity": analysis_metrics["Quantity"].corr(
-            analysis_metrics["Revenue"]
-        ),
-        "Num Transactions": analysis_metrics["Num_Transactions"].corr(
-            analysis_metrics["Revenue"]
-        ),
-        "Unique Customers": analysis_metrics["Unique_Customers"].corr(
-            analysis_metrics["Revenue"]
-        ),
-        "Coupon Usage": analysis_metrics["Coupon_Usage"].corr(
-            analysis_metrics["Revenue"]
-        ),
+        "Total Quantity": analysis_metrics["Quantity"].corr(analysis_metrics["Revenue"]),
+        "Num Transactions": analysis_metrics["Num_Transactions"].corr(analysis_metrics["Revenue"]),
+        "Unique Customers": analysis_metrics["Unique_Customers"].corr(analysis_metrics["Revenue"]),
+        "Coupon Usage": analysis_metrics["Coupon_Usage"].corr(analysis_metrics["Revenue"]),
     }
 
-    for factor, corr in sorted(
-        correlations.items(), key=lambda x: abs(x[1]), reverse=True
-    ):
+    for factor, corr in sorted(correlations.items(), key=lambda x: abs(x[1]), reverse=True):
         print(f"  {factor}: {corr:.3f}")
 
     # Product category analysis by location
@@ -167,11 +155,7 @@ def question_7():
     print("\nTop 3 Products per Location:")
     for location in top_locations:
         print(f"\n{location}:")
-        loc_data = (
-            location_product.loc[location]
-            .sort_values("Total_Revenue", ascending=False)
-            .head(3)
-        )
+        loc_data = location_product.loc[location].sort_values("Total_Revenue", ascending=False).head(3)
         for idx, (product, row) in enumerate(loc_data.iterrows(), 1):
             print(f"  {idx}. {product}: ${row['Total_Revenue']:,.2f} revenue")
 
@@ -208,15 +192,9 @@ def question_7():
         .apply(
             lambda x: pd.Series({
                 "With_Coupon_Qty": x[x["Coupon_Status"] == "Used"]["Quantity"].mean(),
-                "Without_Coupon_Qty": x[x["Coupon_Status"] != "Used"][
-                    "Quantity"
-                ].mean(),
-                "With_Coupon_Rev": x[x["Coupon_Status"] == "Used"][
-                    "Transaction_Revenue"
-                ].mean(),
-                "Without_Coupon_Rev": x[x["Coupon_Status"] != "Used"][
-                    "Transaction_Revenue"
-                ].mean(),
+                "Without_Coupon_Qty": x[x["Coupon_Status"] != "Used"]["Quantity"].mean(),
+                "With_Coupon_Rev": x[x["Coupon_Status"] == "Used"]["Transaction_Revenue"].mean(),
+                "Without_Coupon_Rev": x[x["Coupon_Status"] != "Used"]["Transaction_Revenue"].mean(),
             })
         )
         .round(2)
@@ -255,9 +233,7 @@ def question_7():
         edgecolor="black",
     )
     axes[0, 1].set_xlabel("Average Revenue per Transaction ($)", fontweight="bold")
-    axes[0, 1].set_title(
-        "Product Performance by Avg Revenue per Transaction", fontweight="bold"
-    )
+    axes[0, 1].set_title("Product Performance by Avg Revenue per Transaction", fontweight="bold")
     axes[0, 1].grid(axis="x", alpha=0.3)
 
     # Quantity sold
@@ -354,13 +330,11 @@ def question_7():
     plt.show()
 
     # 4. Seasonal trends for top 3 products
-    fig, axes = plt.subplots(1, 3, figsize=(18, 6))
+    _fig, axes = plt.subplots(1, 3, figsize=(18, 6))
 
     for idx, category in enumerate(top_3_categories):
         cat_monthly = (
-            merged_data[merged_data["Product_Category"] == category]
-            .groupby("Month")["Transaction_Revenue"]
-            .sum()
+            merged_data[merged_data["Product_Category"] == category].groupby("Month")["Transaction_Revenue"].sum()
         )
         cat_monthly_str = [str(m) for m in cat_monthly.index]
 
@@ -372,18 +346,14 @@ def question_7():
             markersize=8,
             color="darkblue",
         )
-        axes[idx].fill_between(
-            range(len(cat_monthly)), cat_monthly.values, alpha=0.3, color="darkblue"
-        )
+        axes[idx].fill_between(range(len(cat_monthly)), cat_monthly.values, alpha=0.3, color="darkblue")
         axes[idx].set_title(f"{category} - Monthly Revenue Trend", fontweight="bold")
         axes[idx].set_xlabel("Month", fontweight="bold")
         axes[idx].set_ylabel("Revenue ($)", fontweight="bold")
         axes[idx].grid(True, alpha=0.3)
         axes[idx].tick_params(axis="x", rotation=45)
 
-    plt.suptitle(
-        "Seasonal Trends for Top 3 Products", fontsize=14, fontweight="bold", y=1.02
-    )
+    plt.suptitle("Seasonal Trends for Top 3 Products", fontsize=14, fontweight="bold", y=1.02)
     plt.tight_layout()
     plt.savefig(
         Path(__file__).parent / "q7_seasonal_trends.png",

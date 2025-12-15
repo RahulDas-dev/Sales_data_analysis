@@ -1,8 +1,8 @@
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 
 def question_11():
@@ -35,41 +35,29 @@ def question_11():
     rfm.columns = ["CustomerID", "Recency", "Frequency", "Monetary"]
 
     rfm["R_Score"] = pd.qcut(rfm["Recency"], 4, labels=[4, 3, 2, 1])
-    rfm["F_Score"] = pd.qcut(
-        rfm["Frequency"].rank(method="first"), 4, labels=[1, 2, 3, 4]
-    )
+    rfm["F_Score"] = pd.qcut(rfm["Frequency"].rank(method="first"), 4, labels=[1, 2, 3, 4])
     rfm["M_Score"] = pd.qcut(rfm["Monetary"], 4, labels=[1, 2, 3, 4])
 
-    rfm["RFM_Score"] = (
-        rfm["R_Score"].astype(str)
-        + rfm["F_Score"].astype(str)
-        + rfm["M_Score"].astype(str)
-    )
+    rfm["RFM_Score"] = rfm["R_Score"].astype(str) + rfm["F_Score"].astype(str) + rfm["M_Score"].astype(str)
 
-    def segment_customer(row):
+    def segment_customer(row) -> str:
         if row["RFM_Score"] in ["444", "443", "434", "344"]:
             return "Premium"
-        elif row["RFM_Score"] in ["333", "334", "343", "433"]:
+        if row["RFM_Score"] in ["333", "334", "343", "433"]:
             return "Gold"
-        elif row["RFM_Score"] in ["222", "223", "232", "322"]:
+        if row["RFM_Score"] in ["222", "223", "232", "322"]:
             return "Silver"
-        else:
-            return "Standard"
+        return "Standard"
 
     rfm["Segment"] = rfm.apply(segment_customer, axis=1)
 
     # Calculate revenue contribution by segment
     revenue_by_segment = (
-        rfm.groupby("Segment")
-        .agg({"Monetary": "sum"})
-        .rename(columns={"Monetary": "Total_Revenue"})
-        .reset_index()
+        rfm.groupby("Segment").agg({"Monetary": "sum"}).rename(columns={"Monetary": "Total_Revenue"}).reset_index()
     )
 
     revenue_by_segment["Revenue_Percentage"] = (
-        revenue_by_segment["Total_Revenue"]
-        / revenue_by_segment["Total_Revenue"].sum()
-        * 100
+        revenue_by_segment["Total_Revenue"] / revenue_by_segment["Total_Revenue"].sum() * 100
     )
 
     print("\nRevenue Contribution by Segment:")
@@ -84,25 +72,19 @@ def question_11():
         palette="coolwarm",
         legend=False,
     )
-    plt.title(
-        "Revenue Contribution by Customer Segment", fontsize=14, fontweight="bold"
-    )
+    plt.title("Revenue Contribution by Customer Segment", fontsize=14, fontweight="bold")
     plt.xlabel("Segment", fontweight="bold")
     plt.ylabel("Revenue Contribution (%)", fontweight="bold")
     plt.tight_layout()
     plt.savefig("plots/q11_revenue_contribution.png", dpi=300, bbox_inches="tight")
-    print("\n✓ Saved: plots/q11_revenue_contribution.png")
+    print("\nSaved: plots/q11_revenue_contribution.png")
     plt.show()
 
     # Strategic Recommendations
     print("\nStrategic Recommendations:")
-    print(
-        "- Premium: Focus on loyalty programs and exclusive offers to retain high-value customers."
-    )
+    print("- Premium: Focus on loyalty programs and exclusive offers to retain high-value customers.")
     print("- Gold: Upsell and cross-sell opportunities to increase revenue.")
-    print(
-        "- Silver: Encourage repeat purchases with targeted discounts and promotions."
-    )
+    print("- Silver: Encourage repeat purchases with targeted discounts and promotions.")
     print("- Standard: Increase engagement through personalized marketing campaigns.")
 
     return revenue_by_segment

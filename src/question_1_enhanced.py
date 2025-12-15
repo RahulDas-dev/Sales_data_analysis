@@ -13,20 +13,19 @@ Sub-questions:
 5. BONUS: Calculate revenue metrics (Price, Charges, GST, Discount impact) by acquisition month
 """
 
-import sys
 from pathlib import Path
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 
 # Import the merged data function from analysis.py
-sys.path.insert(0, str(Path(__file__).parent))
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 # Set visualization style
 sns.set_theme(style="whitegrid", palette="Set3")
 
 
-def print_merged_data_columns(merged_data):
+def print_merged_data_columns(merged_data) -> None:
     """Display all available columns in merged data"""
     print("\n" + "=" * 70)
     print("AVAILABLE COLUMNS IN MERGED DATA")
@@ -47,9 +46,7 @@ def analyze_customer_acquisition(merged_data):
     print("=" * 70)
 
     # Get first purchase date for each customer
-    first_purchase = (
-        merged_data.groupby("CustomerID")["Transaction_Date"].min().reset_index()
-    )
+    first_purchase = merged_data.groupby("CustomerID")["Transaction_Date"].min().reset_index()
     first_purchase.columns = ["CustomerID", "First_Purchase_Date"]
 
     # Extract month from first purchase date
@@ -64,9 +61,7 @@ def analyze_customer_acquisition(merged_data):
     highest_count = acquisition_counts.max()
     lowest_count = acquisition_counts.min()
 
-    print(
-        f"\nHighest Acquisition Month: {highest_month} with {highest_count} new customers"
-    )
+    print(f"\nHighest Acquisition Month: {highest_month} with {highest_count} new customers")
     print(f"Lowest Acquisition Month: {lowest_month} with {lowest_count} new customers")
 
     # Display acquisition counts
@@ -74,10 +69,8 @@ def analyze_customer_acquisition(merged_data):
     print(acquisition_counts.sort_index())
 
     # Visualize acquisition counts
-    fig, ax = plt.subplots(figsize=(12, 5))
-    acquisition_counts.sort_index().plot(
-        kind="bar", ax=ax, color="steelblue", edgecolor="black", alpha=0.7
-    )
+    _fig, ax = plt.subplots(figsize=(12, 5))
+    acquisition_counts.sort_index().plot(kind="bar", ax=ax, color="steelblue", edgecolor="black", alpha=0.7)
     ax.set_title("Monthly Customer Acquisition (2019)", fontsize=14, fontweight="bold")
     ax.set_ylabel("New Customers", fontsize=12)
     ax.set_xlabel("Month", fontsize=12)
@@ -126,26 +119,20 @@ def analyze_acquisition_by_demographics(merged_data):
         "Location",
         "Tenure_Months",
     ]
-    first_purchase_demo["Month"] = first_purchase_demo[
-        "First_Purchase_Date"
-    ].dt.to_period("M")
+    first_purchase_demo["Month"] = first_purchase_demo["First_Purchase_Date"].dt.to_period("M")
 
     # Analysis by Gender
     print("\n--- ACQUISITION BY GENDER ---")
     gender_acq = first_purchase_demo.groupby("Gender").size()
     print(gender_acq)
 
-    gender_by_month = (
-        first_purchase_demo.groupby(["Month", "Gender"]).size().unstack(fill_value=0)
-    )
+    gender_by_month = first_purchase_demo.groupby(["Month", "Gender"]).size().unstack(fill_value=0)
     print("\nGender distribution by acquisition month:")
     print(gender_by_month)
 
     # Visualize by Gender
     fig, ax = plt.subplots(figsize=(12, 5))
-    gender_by_month.plot(
-        kind="bar", ax=ax, color=["#FF69B4", "#4169E1"], alpha=0.7, edgecolor="black"
-    )
+    gender_by_month.plot(kind="bar", ax=ax, color=["#FF69B4", "#4169E1"], alpha=0.7, edgecolor="black")
     ax.set_title("Customer Acquisition by Gender", fontsize=14, fontweight="bold")
     ax.set_ylabel("Number of New Customers", fontsize=12)
     ax.set_xlabel("Acquisition Month", fontsize=12)
@@ -162,9 +149,7 @@ def analyze_acquisition_by_demographics(merged_data):
 
     # Analysis by Location
     print("\n--- ACQUISITION BY LOCATION ---")
-    location_acq = (
-        first_purchase_demo.groupby("Location").size().sort_values(ascending=False)
-    )
+    location_acq = first_purchase_demo.groupby("Location").size().sort_values(ascending=False)
     print(location_acq)
 
     fig, ax = plt.subplots(figsize=(12, 5))
@@ -182,17 +167,13 @@ def analyze_acquisition_by_demographics(merged_data):
 
     # Analysis by Tenure at Acquisition
     print("\n--- TENURE AT ACQUISITION ---")
-    print(
-        f"Average Tenure at First Purchase: {first_purchase_demo['Tenure_Months'].mean():.1f} months"
-    )
-    print(
-        f"Median Tenure at First Purchase: {first_purchase_demo['Tenure_Months'].median():.1f} months"
-    )
+    print(f"Average Tenure at First Purchase: {first_purchase_demo['Tenure_Months'].mean():.1f} months")
+    print(f"Median Tenure at First Purchase: {first_purchase_demo['Tenure_Months'].median():.1f} months")
     print(f"Min Tenure: {first_purchase_demo['Tenure_Months'].min()} months")
     print(f"Max Tenure: {first_purchase_demo['Tenure_Months'].max()} months")
 
     # Tenure distribution
-    fig, ax = plt.subplots(figsize=(12, 5))
+    _fig, ax = plt.subplots(figsize=(12, 5))
     ax.hist(
         first_purchase_demo["Tenure_Months"],
         bins=30,
@@ -200,9 +181,7 @@ def analyze_acquisition_by_demographics(merged_data):
         edgecolor="black",
         alpha=0.7,
     )
-    ax.set_title(
-        "Distribution of Customer Tenure at Acquisition", fontsize=14, fontweight="bold"
-    )
+    ax.set_title("Distribution of Customer Tenure at Acquisition", fontsize=14, fontweight="bold")
     ax.set_xlabel("Tenure (Months)", fontsize=12)
     ax.set_ylabel("Number of Customers", fontsize=12)
     ax.grid(axis="y", alpha=0.3)
@@ -233,23 +212,16 @@ def analyze_acquisition_revenue_metrics(merged_data):
     print("=" * 70)
 
     # Get first purchase month for each customer
-    first_purchase_by_customer = (
-        merged_data.groupby("CustomerID")["Transaction_Date"].min().reset_index()
-    )
+    first_purchase_by_customer = merged_data.groupby("CustomerID")["Transaction_Date"].min().reset_index()
     first_purchase_by_customer.columns = ["CustomerID", "First_Purchase_Date"]
-    first_purchase_by_customer["First_Month"] = first_purchase_by_customer[
-        "First_Purchase_Date"
-    ].dt.to_period("M")
+    first_purchase_by_customer["First_Month"] = first_purchase_by_customer["First_Purchase_Date"].dt.to_period("M")
 
     # Merge back to get all transactions with first purchase month
-    data_with_acq_month = merged_data.merge(
-        first_purchase_by_customer[["CustomerID", "First_Month"]], on="CustomerID"
-    )
+    data_with_acq_month = merged_data.merge(first_purchase_by_customer[["CustomerID", "First_Month"]], on="CustomerID")
 
     # Filter for first purchase transactions
     first_purchase_transactions = data_with_acq_month[
-        data_with_acq_month["Transaction_Date"]
-        == data_with_acq_month["First_Purchase_Date"]
+        data_with_acq_month["Transaction_Date"] == data_with_acq_month["First_Purchase_Date"]
     ]
 
     # Calculate metrics by acquisition month
@@ -289,23 +261,19 @@ def analyze_acquisition_revenue_metrics(merged_data):
     print(acq_month_metrics[["Revenue_per_Customer", "New_Customers"]])
 
     # Visualize Revenue Metrics
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    _fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
     # Revenue per customer
     acq_month_metrics["Revenue_per_Customer"].plot(
         kind="bar", ax=axes[0, 0], color="darkgreen", alpha=0.7, edgecolor="black"
     )
-    axes[0, 0].set_title(
-        "Revenue per New Customer by Acquisition Month", fontweight="bold"
-    )
+    axes[0, 0].set_title("Revenue per New Customer by Acquisition Month", fontweight="bold")
     axes[0, 0].set_ylabel("Revenue ($)", fontsize=11)
     axes[0, 0].grid(axis="y", alpha=0.3)
     axes[0, 0].tick_params(axis="x", rotation=45)
 
     # Average Discount by Month
-    acq_month_metrics["Avg_Discount_pct"].plot(
-        kind="bar", ax=axes[0, 1], color="orange", alpha=0.7, edgecolor="black"
-    )
+    acq_month_metrics["Avg_Discount_pct"].plot(kind="bar", ax=axes[0, 1], color="orange", alpha=0.7, edgecolor="black")
     axes[0, 1].set_title("Average Discount % by Acquisition Month", fontweight="bold")
     axes[0, 1].set_ylabel("Discount %", fontsize=11)
     axes[0, 1].grid(axis="y", alpha=0.3)
@@ -315,17 +283,13 @@ def analyze_acquisition_revenue_metrics(merged_data):
     acq_month_metrics["Avg_Quantity_Mean"].plot(
         kind="bar", ax=axes[1, 0], color="steelblue", alpha=0.7, edgecolor="black"
     )
-    axes[1, 0].set_title(
-        "Average Quantity per Customer by Acquisition Month", fontweight="bold"
-    )
+    axes[1, 0].set_title("Average Quantity per Customer by Acquisition Month", fontweight="bold")
     axes[1, 0].set_ylabel("Quantity", fontsize=11)
     axes[1, 0].grid(axis="y", alpha=0.3)
     axes[1, 0].tick_params(axis="x", rotation=45)
 
     # Average GST (Tax)
-    acq_month_metrics["Avg_GST"].plot(
-        kind="bar", ax=axes[1, 1], color="crimson", alpha=0.7, edgecolor="black"
-    )
+    acq_month_metrics["Avg_GST"].plot(kind="bar", ax=axes[1, 1], color="crimson", alpha=0.7, edgecolor="black")
     axes[1, 1].set_title("Average GST (Tax) by Acquisition Month", fontweight="bold")
     axes[1, 1].set_ylabel("GST Amount ($)", fontsize=11)
     axes[1, 1].grid(axis="y", alpha=0.3)
@@ -342,7 +306,7 @@ def analyze_acquisition_revenue_metrics(merged_data):
     return acq_month_metrics
 
 
-def analyze_acquisition_patterns(acquisition_counts):
+def analyze_acquisition_patterns(acquisition_counts) -> None:
     """
     Question 1.2: Analyze consistent acquisition patterns and growth strategies
     """
@@ -352,12 +316,8 @@ def analyze_acquisition_patterns(acquisition_counts):
 
     # Identify high and low performing months
     median_acquisition = acquisition_counts.median()
-    high_months = acquisition_counts[
-        acquisition_counts >= median_acquisition
-    ].sort_values(ascending=False)
-    low_months = acquisition_counts[
-        acquisition_counts < median_acquisition
-    ].sort_values()
+    high_months = acquisition_counts[acquisition_counts >= median_acquisition].sort_values(ascending=False)
+    low_months = acquisition_counts[acquisition_counts < median_acquisition].sort_values()
 
     print(f"\nMedian Monthly Acquisition: {median_acquisition:.0f} customers")
 
@@ -377,14 +337,11 @@ def analyze_acquisition_patterns(acquisition_counts):
     strategies = [
         "1. Identify months with historically low acquisitions and run special\n"
         "   promotions or loyalty rewards during those periods.",
-        "2. Use content marketing (blogs, videos, newsletters) to maintain\n"
-        "   engagement even when sales are slower.",
-        "3. Avoid over-discounting in peak months; instead, spread promotions\n"
-        "   evenly across the year.",
+        "2. Use content marketing (blogs, videos, newsletters) to maintain\n   engagement even when sales are slower.",
+        "3. Avoid over-discounting in peak months; instead, spread promotions\n   evenly across the year.",
         "4. Correlate daily marketing spend with acquisition data to identify\n"
         "   which channels drive consistent results.",
-        "5. Implement seasonal campaigns targeting high-acquisition periods\n"
-        "   to maximize ROI during peak months.",
+        "5. Implement seasonal campaigns targeting high-acquisition periods\n   to maximize ROI during peak months.",
         "6. Analyze competitor activities and market trends during low-performing\n"
         "   months to identify improvement opportunities.",
     ]
@@ -393,18 +350,11 @@ def analyze_acquisition_patterns(acquisition_counts):
         print(f"\n  {strategy}")
 
     # Visualize high vs low months
-    fig, ax = plt.subplots(figsize=(12, 5))
-    colors = [
-        "green" if acq >= median_acquisition else "red"
-        for acq in acquisition_counts.values
-    ]
+    _fig, ax = plt.subplots(figsize=(12, 5))
+    colors = ["green" if acq >= median_acquisition else "red" for acq in acquisition_counts.values]
 
-    acquisition_counts.plot(
-        kind="bar", ax=ax, color=colors, edgecolor="black", alpha=0.7
-    )
-    ax.axhline(
-        y=median_acquisition, color="blue", linestyle="--", label="Median", linewidth=2
-    )
+    acquisition_counts.plot(kind="bar", ax=ax, color=colors, edgecolor="black", alpha=0.7)
+    ax.axhline(y=median_acquisition, color="blue", linestyle="--", label="Median", linewidth=2)
     ax.set_title("High vs Low Acquisition Months", fontsize=14, fontweight="bold")
     ax.set_ylabel("New Customers", fontsize=12)
     ax.set_xlabel("Month", fontsize=12)
@@ -412,9 +362,7 @@ def analyze_acquisition_patterns(acquisition_counts):
     ax.grid(axis="y", alpha=0.3)
     plt.xticks(rotation=45)
     plt.tight_layout()
-    plt.savefig(
-        Path(__file__).parent / "q1_2_high_low_months.png", dpi=300, bbox_inches="tight"
-    )
+    plt.savefig(Path(__file__).parent / "q1_2_high_low_months.png", dpi=300, bbox_inches="tight")
     plt.show()
 
 
@@ -429,16 +377,10 @@ def analyze_retention_rates(merged_data):
     # Create copy for cohort analysis
     cohort_df = merged_data.copy()
     cohort_df["period"] = cohort_df["Transaction_Date"].dt.to_period("M")
-    cohort_df["first_period"] = (
-        cohort_df.groupby("CustomerID")["Transaction_Date"]
-        .transform("min")
-        .dt.to_period("M")
-    )
+    cohort_df["first_period"] = cohort_df.groupby("CustomerID")["Transaction_Date"].transform("min").dt.to_period("M")
 
     # Calculate cohort index (months since first purchase)
-    cohort_df["cohort_index"] = (cohort_df["period"] - cohort_df["first_period"]).apply(
-        lambda x: x.n
-    )
+    cohort_df["cohort_index"] = (cohort_df["period"] - cohort_df["first_period"]).apply(lambda x: x.n)
 
     # Create cohort data
     cohort_data = (
@@ -449,15 +391,11 @@ def analyze_retention_rates(merged_data):
     )
 
     # Get cohort sizes (customers acquired in first month)
-    cohort_sizes = cohort_data[cohort_data["cohort_index"] == 0].set_index(
-        "first_period"
-    )["Customer_Count"]
+    cohort_sizes = cohort_data[cohort_data["cohort_index"] == 0].set_index("first_period")["Customer_Count"]
 
     # Calculate retention rate
     cohort_data["cohort_size"] = cohort_data["first_period"].map(cohort_sizes)
-    cohort_data["retention_rate"] = (
-        cohort_data["Customer_Count"] / cohort_data["cohort_size"]
-    )
+    cohort_data["retention_rate"] = cohort_data["Customer_Count"] / cohort_data["cohort_size"]
 
     # Filter for retention only (exclude acquisition month)
     retention_only = cohort_data[cohort_data["cohort_index"] > 0]
@@ -498,18 +436,14 @@ def analyze_retention_rates(merged_data):
         markersize=8,
         color="steelblue",
     )
-    ax.set_title(
-        "Monthly Customer Retention Rate by Cohort", fontsize=14, fontweight="bold"
-    )
+    ax.set_title("Monthly Customer Retention Rate by Cohort", fontsize=14, fontweight="bold")
     ax.set_xlabel("Acquisition Month", fontsize=12)
     ax.set_ylabel("Retention Rate (%)", fontsize=12)
     ax.grid(True, alpha=0.3)
     ax.set_ylim([0, 100])
     plt.xticks(rotation=45)
     plt.tight_layout()
-    plt.savefig(
-        Path(__file__).parent / "q1_3_retention_rates.png", dpi=300, bbox_inches="tight"
-    )
+    plt.savefig(Path(__file__).parent / "q1_3_retention_rates.png", dpi=300, bbox_inches="tight")
     plt.show()
 
     # Create cohort table (heatmap)
@@ -517,7 +451,7 @@ def analyze_retention_rates(merged_data):
         index="first_period", columns="cohort_index", values="retention_rate"
     )
 
-    fig, ax = plt.subplots(figsize=(14, 8))
+    _fig, ax = plt.subplots(figsize=(14, 8))
     sns.heatmap(
         cohort_pivot * 100,
         annot=True,
@@ -532,31 +466,23 @@ def analyze_retention_rates(merged_data):
     ax.set_xlabel("Months Since Acquisition", fontsize=12)
     ax.set_ylabel("Acquisition Month", fontsize=12)
     plt.tight_layout()
-    plt.savefig(
-        Path(__file__).parent / "q1_3_cohort_heatmap.png", dpi=300, bbox_inches="tight"
-    )
+    plt.savefig(Path(__file__).parent / "q1_3_cohort_heatmap.png", dpi=300, bbox_inches="tight")
     plt.show()
 
     return monthly_retention, cohort_data
 
 
-def print_summary(acquisition_counts, monthly_retention, acq_month_metrics):
+def print_summary(acquisition_counts, monthly_retention, acq_month_metrics) -> None:
     """Print executive summary"""
     print("\n" + "=" * 70)
     print("EXECUTIVE SUMMARY - PROBLEM 1 (ENHANCED)")
     print("=" * 70)
 
-    print("\n📊 KEY FINDINGS:")
+    print("\n KEY FINDINGS:")
     print("\n1. ACQUISITION:")
-    print(
-        f"   • Peak Month: {acquisition_counts.idxmax()} ({acquisition_counts.max()} customers)"
-    )
-    print(
-        f"   • Lowest Month: {acquisition_counts.idxmin()} ({acquisition_counts.min()} customers)"
-    )
-    print(
-        f"   • Average Monthly Acquisition: {acquisition_counts.mean():.0f} customers"
-    )
+    print(f"   • Peak Month: {acquisition_counts.idxmax()} ({acquisition_counts.max()} customers)")
+    print(f"   • Lowest Month: {acquisition_counts.idxmin()} ({acquisition_counts.min()} customers)")
+    print(f"   • Average Monthly Acquisition: {acquisition_counts.mean():.0f} customers")
     print(f"   • Total Year Acquisitions: {acquisition_counts.sum()} customers")
 
     print("\n2. RETENTION:")
@@ -565,18 +491,12 @@ def print_summary(acquisition_counts, monthly_retention, acq_month_metrics):
     print(f"   • Average Retention: {monthly_retention['retention_rate'].mean():.2%}")
 
     print("\n3. REVENUE & ECONOMIC METRICS:")
-    print(
-        f"   • Highest Revenue/Customer: ${acq_month_metrics['Revenue_per_Customer'].max():.2f}"
-    )
-    print(
-        f"   • Lowest Revenue/Customer: ${acq_month_metrics['Revenue_per_Customer'].min():.2f}"
-    )
-    print(
-        f"   • Average Discount Applied: {acq_month_metrics['Avg_Discount_pct'].mean():.2f}%"
-    )
+    print(f"   • Highest Revenue/Customer: ${acq_month_metrics['Revenue_per_Customer'].max():.2f}")
+    print(f"   • Lowest Revenue/Customer: ${acq_month_metrics['Revenue_per_Customer'].min():.2f}")
+    print(f"   • Average Discount Applied: {acq_month_metrics['Avg_Discount_pct'].mean():.2f}%")
     print(f"   • Average GST per Customer: ${acq_month_metrics['Avg_GST'].mean():.2f}")
 
-    print("\n💡 RECOMMENDATIONS:")
+    print("\nRECOMMENDATIONS:")
     print("   • Focus on maintaining momentum in high-acquisition months")
     print("   • Implement targeted campaigns during low-acquisition periods")
     print("   • Improve retention strategies for weaker cohorts")
@@ -595,10 +515,8 @@ if __name__ == "__main__":
     print("\n📂 Loading and merging datasets...")
     merged_data = load_and_merge_data()
 
-    print(f"✓ Merged data shape: {merged_data.shape}")
-    print(
-        f"✓ Date range: {merged_data['Transaction_Date'].min()} to {merged_data['Transaction_Date'].max()}"
-    )
+    print(f"Merged data shape: {merged_data.shape}")
+    print(f"Date range: {merged_data['Transaction_Date'].min()} to {merged_data['Transaction_Date'].max()}")
 
     # Display available columns
     print_merged_data_columns(merged_data)
@@ -621,4 +539,4 @@ if __name__ == "__main__":
     # Print summary
     print_summary(acquisition_counts, monthly_retention, acq_month_metrics)
 
-    print("✓ All visualizations saved to project directory")
+    print("All visualizations saved to project directory")

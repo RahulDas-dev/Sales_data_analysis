@@ -1,3 +1,12 @@
-./.ipynb_checkpoints/*
 __pycache__/
 **/__pycache__/
+build/
+dist/
+wheels/
+*.egg-info
+.venv/
+.env
+.ipynb_checkpoints/
+.DS_Store 
+**/.DS_Store
+**/.ipynb_checkpoints

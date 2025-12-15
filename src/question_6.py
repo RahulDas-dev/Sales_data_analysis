@@ -5,18 +5,18 @@ Analyze the relationship between coupon usage and revenue generation.
 How can discount strategies be optimized to maximize revenue while maintaining profitability?
 """
 
-import sys
-from pathlib import Path
 import warnings
-import pandas as pd
+from pathlib import Path
+
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
 
 # Suppress FutureWarning for observed parameter
 warnings.filterwarnings("ignore", category=FutureWarning, message=".*observed=False.*")
 
-sys.path.insert(0, str(Path(__file__).parent))
-from analysis import load_and_merge_data
+
+from src.analysis import load_and_merge_data
 
 
 def question_6():
@@ -31,17 +31,11 @@ def question_6():
 
     # Calculate revenue metrics
     merged_data["Transaction_Revenue"] = (
-        (merged_data["Quantity"] * merged_data["Avg_Price"])
-        + merged_data["Delivery_Charges"]
-        + merged_data["GST"]
+        (merged_data["Quantity"] * merged_data["Avg_Price"]) + merged_data["Delivery_Charges"] + merged_data["GST"]
     )
 
-    merged_data["Product_Cost"] = (
-        merged_data["Quantity"] * merged_data["Avg_Price"] * 0.4
-    )  # Assume 40% COGS
-    merged_data["Gross_Profit"] = (
-        merged_data["Transaction_Revenue"] - merged_data["Product_Cost"]
-    )
+    merged_data["Product_Cost"] = merged_data["Quantity"] * merged_data["Avg_Price"] * 0.4  # Assume 40% COGS
+    merged_data["Gross_Profit"] = merged_data["Transaction_Revenue"] - merged_data["Product_Cost"]
 
     print("\nCOUPON USAGE ANALYSIS:")
     print("=" * 80)
@@ -101,20 +95,12 @@ def question_6():
     print(f"  No Coupon: ${avg_profit_no:,.2f}")
 
     print("\nRevenue Differential:")
-    print(
-        f"  Used vs No Coupon: {((avg_rev_used - avg_rev_no) / avg_rev_no * 100):+.2f}%"
-    )
-    print(
-        f"  Clicked vs No Coupon: {((avg_rev_clicked - avg_rev_no) / avg_rev_no * 100):+.2f}%"
-    )
+    print(f"  Used vs No Coupon: {((avg_rev_used - avg_rev_no) / avg_rev_no * 100):+.2f}%")
+    print(f"  Clicked vs No Coupon: {((avg_rev_clicked - avg_rev_no) / avg_rev_no * 100):+.2f}%")
 
     print("\nProfit Differential:")
-    print(
-        f"  Used vs No Coupon: {((avg_profit_used - avg_profit_no) / avg_profit_no * 100):+.2f}%"
-    )
-    print(
-        f"  Clicked vs No Coupon: {((avg_profit_clicked - avg_profit_no) / avg_profit_no * 100):+.2f}%"
-    )
+    print(f"  Used vs No Coupon: {((avg_profit_used - avg_profit_no) / avg_profit_no * 100):+.2f}%")
+    print(f"  Clicked vs No Coupon: {((avg_profit_clicked - avg_profit_no) / avg_profit_no * 100):+.2f}%")
 
     # Analyze by discount percentage
     print("\n" + "=" * 80)
@@ -210,9 +196,7 @@ def question_6():
 
     # Average revenue per transaction
     axes[0, 0].bar(statuses, revenues, color=colors, alpha=0.7, edgecolor="black")
-    axes[0, 0].set_title(
-        "Average Revenue per Transaction by Coupon Status", fontweight="bold"
-    )
+    axes[0, 0].set_title("Average Revenue per Transaction by Coupon Status", fontweight="bold")
     axes[0, 0].set_ylabel("Average Revenue ($)", fontweight="bold")
     axes[0, 0].grid(axis="y", alpha=0.3)
     for i, v in enumerate(revenues):
@@ -220,9 +204,7 @@ def question_6():
 
     # Average profit per transaction
     axes[0, 1].bar(statuses, profits, color=colors, alpha=0.7, edgecolor="black")
-    axes[0, 1].set_title(
-        "Average Gross Profit per Transaction by Coupon Status", fontweight="bold"
-    )
+    axes[0, 1].set_title("Average Gross Profit per Transaction by Coupon Status", fontweight="bold")
     axes[0, 1].set_ylabel("Average Profit ($)", fontweight="bold")
     axes[0, 1].grid(axis="y", alpha=0.3)
     for i, v in enumerate(profits):
@@ -244,9 +226,7 @@ def question_6():
     quantities = [avg_qty_used, avg_qty_clicked, avg_qty_no]
 
     axes[1, 1].bar(statuses, quantities, color=colors, alpha=0.7, edgecolor="black")
-    axes[1, 1].set_title(
-        "Average Quantity per Transaction by Coupon Status", fontweight="bold"
-    )
+    axes[1, 1].set_title("Average Quantity per Transaction by Coupon Status", fontweight="bold")
     axes[1, 1].set_ylabel("Average Quantity", fontweight="bold")
     axes[1, 1].grid(axis="y", alpha=0.3)
     for i, v in enumerate(quantities):
@@ -268,24 +248,14 @@ def question_6():
         tiers = sorted([t for t in tiers if pd.notna(t)])
 
         tier_revenues = [
-            discount_data[discount_data["Discount_Tier"] == t][
-                "Transaction_Revenue"
-            ].mean()
-            for t in tiers
+            discount_data[discount_data["Discount_Tier"] == t]["Transaction_Revenue"].mean() for t in tiers
         ]
-        tier_profits = [
-            discount_data[discount_data["Discount_Tier"] == t]["Gross_Profit"].mean()
-            for t in tiers
-        ]
-        tier_counts = [
-            len(discount_data[discount_data["Discount_Tier"] == t]) for t in tiers
-        ]
+        tier_profits = [discount_data[discount_data["Discount_Tier"] == t]["Gross_Profit"].mean() for t in tiers]
+        tier_counts = [len(discount_data[discount_data["Discount_Tier"] == t]) for t in tiers]
         tier_labels = [str(t) for t in tiers]
 
         # Revenue by discount tier
-        axes[0, 0].bar(
-            tier_labels, tier_revenues, color="steelblue", alpha=0.7, edgecolor="black"
-        )
+        axes[0, 0].bar(tier_labels, tier_revenues, color="steelblue", alpha=0.7, edgecolor="black")
         axes[0, 0].set_title("Average Revenue by Discount Tier", fontweight="bold")
         axes[0, 0].set_ylabel("Average Revenue ($)", fontweight="bold")
         axes[0, 0].grid(axis="y", alpha=0.3)
@@ -293,9 +263,7 @@ def question_6():
             axes[0, 0].text(i, v + 5, f"${v:.2f}", ha="center", fontweight="bold")
 
         # Profit by discount tier
-        axes[0, 1].bar(
-            tier_labels, tier_profits, color="darkgreen", alpha=0.7, edgecolor="black"
-        )
+        axes[0, 1].bar(tier_labels, tier_profits, color="darkgreen", alpha=0.7, edgecolor="black")
         axes[0, 1].set_title("Average Profit by Discount Tier", fontweight="bold")
         axes[0, 1].set_ylabel("Average Profit ($)", fontweight="bold")
         axes[0, 1].grid(axis="y", alpha=0.3)
@@ -303,9 +271,7 @@ def question_6():
             axes[0, 1].text(i, v + 2, f"${v:.2f}", ha="center", fontweight="bold")
 
         # Count by discount tier
-        axes[1, 0].bar(
-            tier_labels, tier_counts, color="orange", alpha=0.7, edgecolor="black"
-        )
+        axes[1, 0].bar(tier_labels, tier_counts, color="orange", alpha=0.7, edgecolor="black")
         axes[1, 0].set_title("Transaction Count by Discount Tier", fontweight="bold")
         axes[1, 0].set_ylabel("Number of Transactions", fontweight="bold")
         axes[1, 0].grid(axis="y", alpha=0.3)
@@ -315,12 +281,8 @@ def question_6():
         # Profit margin by discount tier
         profit_margins = [
             (
-                discount_data[discount_data["Discount_Tier"] == t][
-                    "Gross_Profit"
-                ].mean()
-                / discount_data[discount_data["Discount_Tier"] == t][
-                    "Transaction_Revenue"
-                ].mean()
+                discount_data[discount_data["Discount_Tier"] == t]["Gross_Profit"].mean()
+                / discount_data[discount_data["Discount_Tier"] == t]["Transaction_Revenue"].mean()
                 * 100
             )
             for t in tiers
@@ -333,9 +295,7 @@ def question_6():
             markersize=8,
             color="darkred",
         )
-        axes[1, 1].fill_between(
-            range(len(tier_labels)), profit_margins, alpha=0.3, color="darkred"
-        )
+        axes[1, 1].fill_between(range(len(tier_labels)), profit_margins, alpha=0.3, color="darkred")
         axes[1, 1].set_title("Profit Margin by Discount Tier", fontweight="bold")
         axes[1, 1].set_ylabel("Profit Margin (%)", fontweight="bold")
         axes[1, 1].grid(True, alpha=0.3)
@@ -351,13 +311,11 @@ def question_6():
         plt.show()
 
     # 3. Heatmap: Coupon status by gender and location
-    fig, axes = plt.subplots(1, 2, figsize=(18, 6))
+    _fig, axes = plt.subplots(1, 2, figsize=(18, 6))
 
     # Gender x Coupon Status revenue
     gender_coupon_matrix = (
-        merged_data.groupby(["Gender", "Coupon_Status"], observed=True)[
-            "Transaction_Revenue"
-        ]
+        merged_data.groupby(["Gender", "Coupon_Status"], observed=True)["Transaction_Revenue"]
         .mean()
         .unstack(fill_value=0)
     )
@@ -370,9 +328,7 @@ def question_6():
         ax=axes[0],
         linewidths=0.5,
     )
-    axes[0].set_title(
-        "Average Revenue by Gender and Coupon Status", fontweight="bold", fontsize=13
-    )
+    axes[0].set_title("Average Revenue by Gender and Coupon Status", fontweight="bold", fontsize=13)
     axes[0].set_xlabel("Coupon Status", fontweight="bold")
     axes[0].set_ylabel("Gender", fontweight="bold")
 
@@ -380,9 +336,7 @@ def question_6():
     top_locations = merged_data["Location"].value_counts().head(5).index
     location_data = merged_data[merged_data["Location"].isin(top_locations)]
     location_coupon_matrix = (
-        location_data.groupby(["Location", "Coupon_Status"], observed=True)[
-            "Transaction_Revenue"
-        ]
+        location_data.groupby(["Location", "Coupon_Status"], observed=True)["Transaction_Revenue"]
         .mean()
         .unstack(fill_value=0)
     )

@@ -1,6 +1,6 @@
-import scipy.stats as stats
+from scipy import stats
 
-from analysis import load_and_merge_data
+from src.analysis import load_and_merge_data
 
 
 def question_14():
@@ -19,12 +19,8 @@ def question_14():
     print("=" * 100 + "\n")
 
     # Separate data into two groups: 'Used' and 'Not Used' coupons
-    with_coupons = merged_data[merged_data["Coupon_Status"] == "Used"][
-        "Transaction_Revenue"
-    ]
-    without_coupons = merged_data[merged_data["Coupon_Status"] == "Not Used"][
-        "Transaction_Revenue"
-    ]
+    with_coupons = merged_data[merged_data["Coupon_Status"] == "Used"]["Transaction_Revenue"]
+    without_coupons = merged_data[merged_data["Coupon_Status"] == "Not Used"]["Transaction_Revenue"]
 
     # Perform an independent t-test
     t_stat, p_value = stats.ttest_ind(with_coupons, without_coupons, equal_var=False)

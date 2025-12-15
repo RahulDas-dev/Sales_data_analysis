@@ -3,6 +3,7 @@
 
 1. Identify the months with the highest and lowest acquisition count. What strategies could be implemented to address the fluctuations and ensure consistent growth throughout the year
 
+
 2. Analyze the data to determine if certain months consistently show higher or lower monthly acquisitions. How can the company capitalize on high-performing months and improve performance during slower periods?
 
 3. Identify periods with the strongest and weakest retention rates. What strategies could be implemented to improve retention during weaker months?

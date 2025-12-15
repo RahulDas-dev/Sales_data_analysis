@@ -11,7 +11,6 @@ erDiagram
     ONLINE_SALES ||--|| CUSTOMERS_DATA : "has"
     ONLINE_SALES ||--o| DISCOUNT_COUPON : "may use"
     ONLINE_SALES ||--|| TAX_AMOUNT : "has"
-    ONLINE_SALES }o--|| MARKETING_SPEND : "influenced by"
 
     ONLINE_SALES {
         int CustomerID PK,FK
@@ -59,33 +58,36 @@ erDiagram
 1. **ONLINE_SALES** (Fact Table)
    - Primary Keys: `Transaction_ID`
    - Foreign Keys: 
-     - `CustomerID` → CUSTOMERS_DATA
-     - `Product_Category` → TAX_AMOUNT
-     - `Product_Category`, `Month` → DISCOUNT_COUPON
-     - `Transaction_Date` → MARKETING_SPEND
+     - `CustomerID` → CUSTOMERS_DATA.CustomerID
+     - `Product_Category` → TAX_AMOUNT.Product_Category
+   - Analytical Joins (not FK constraints):
+     - `Transaction_Date (Month)` + `Product_Category` → DISCOUNT_COUPON (Month, Product_Category)
+     - Note: `Coupon_Status` is just an indicator field, not a foreign key
 
 2. **CUSTOMERS_DATA** (Dimension Table)
    - Primary Key: `CustomerID`
-   - Relationship: One customer can have many transactions
+   - Relationship: One customer can have many transactions (1:N)
 
 3. **DISCOUNT_COUPON** (Dimension Table)
    - Composite Primary Key: `Month`, `Product_Category`
-   - Relationship: Optional (not all transactions use coupons)
+   - Relationship: Joined with ONLINE_SALES using month extracted from `Transaction_Date` and `Product_Category`
+   - Note: Optional relationship - not all transactions use discount coupons
 
 4. **TAX_AMOUNT** (Dimension Table)
    - Primary Key: `Product_Category`
-   - Relationship: Each product category has a specific GST rate
+   - Relationship: Each product category has one GST rate (1:N with ONLINE_SALES)
 
-5. **MARKETING_SPEND** (Dimension Table)
+5. **MARKETING_SPEND** (Independent Dimension Table)
    - Primary Key: `Date`
-   - Relationship: Daily marketing spend influences transactions on that date
+   - Relationship: **No direct FK relationship** with ONLINE_SALES
+   - Analytical Join: `Transaction_Date` = `Date` for analysis purposes only
 
 ## Cardinality
 
-- **ONLINE_SALES ↔ CUSTOMERS_DATA**: Many-to-One (Many transactions belong to one customer)
-- **ONLINE_SALES ↔ DISCOUNT_COUPON**: Many-to-One (Optional - transactions may or may not use coupons)
-- **ONLINE_SALES ↔ TAX_AMOUNT**: Many-to-One (Each product category has one GST rate)
-- **ONLINE_SALES ↔ MARKETING_SPEND**: Many-to-One (Multiple transactions on the same date influenced by that day's marketing spend)
+- **ONLINE_SALES ↔ CUSTOMERS_DATA**: Many-to-One via `CustomerID` (Many transactions belong to one customer)
+- **ONLINE_SALES ↔ DISCOUNT_COUPON**: Many-to-One via `Month` + `Product_Category` (Optional - joined analytically, not all transactions use coupons)
+- **ONLINE_SALES ↔ TAX_AMOUNT**: Many-to-One via `Product_Category` (Each product category has one GST rate)
+- **MARKETING_SPEND**: Independent table - joined via `Date` matching for analytical purposes only
 
 ## Data Schema
 
@@ -125,7 +127,7 @@ Discount coupons by category and month
 | Coupon_Code | String | Coupon code |
 | Discount_pct | Float | Discount percentage |
 
-### 4. Marketing_Spend.csv (Dimension Table)
+### 4. Marketing_Spend.csv (Independent Dimension Table)
 Daily marketing expenses across channels
 
 | Column | Type | Description |

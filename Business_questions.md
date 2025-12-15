@@ -1,4 +1,5 @@
-Business questions 
+## Business questions 
+---
 
 1. Identify the months with the highest and lowest acquisition count. What strategies could be implemented to address the fluctuations and ensure consistent growth throughout the year
 

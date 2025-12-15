@@ -148,15 +148,56 @@ GST information by product category
 
 ## Business Questions Analyzed
 
-The project addresses 20 comprehensive business questions covering:
+> [!NOTE]
+> The project addresses **20 comprehensive business questions** across the following key areas:
 
-1. **Customer Acquisition & Retention** (Q1-Q4)
-2. **Revenue Analysis** (Q5-Q7)
-3. **Marketing Effectiveness** (Q8-Q9)
-4. **Customer Segmentation** (Q10-Q11)
-5. **Cohort Analysis** (Q12-Q13)
-6. **Hypothesis Testing** (Q14-Q18)
-7. **Trend Analysis** (Q19-Q20)
+<table>
+<tr>
+<td width="50%">
+
+### Customer Acquisition & Retention
+- Identify months with highest/lowest acquisition
+- Analyze monthly acquisition patterns
+- Identify periods with strongest/weakest retention
+- Analyze customer behavior during high-retention months
+
+### Revenue Analysis
+- Compare revenue from new vs existing customers
+- Analyze coupon usage and revenue relationship
+- Identify top-performing products and success factors
+
+### Marketing Effectiveness
+- Analyze marketing spend vs revenue relationship
+- Evaluate campaign effectiveness and ROI
+- Identify resource reallocation opportunities
+
+</td>
+<td width="50%">
+
+### Customer Segmentation
+- Segment customers using RFM analysis (Premium, Gold, Silver, Standard)
+- Analyze revenue contribution by segment
+- Develop targeted retention strategies
+
+### Cohort Analysis
+- Group customers by first purchase month
+- Analyze retention rates across cohorts
+- Estimate customer lifetime value by acquisition period
+
+### Hypothesis Testing
+- Test if coupon usage affects transaction value
+- Analyze purchase behavior across demographics
+- Test customer tenure impact on purchase frequency
+- Analyze delivery charges and order behavior
+- Evaluate tax and delivery charges influence on spending
+
+### Trend Analysis
+- Identify seasonal trends by category and location
+- Analyze daily sales trends for high/low performing days
+
+</td>
+</tr>
+</table>
 
 ## Project Structure
 
@@ -177,34 +218,6 @@ Business_case_study_1/
 └── README.md
 ```
 
-## Technologies Used
-
-- **Python 3.x**
-- **pandas**: Data manipulation and analysis
-- **matplotlib**: Data visualization
-- **seaborn**: Statistical data visualization
-- **scipy**: Statistical analysis and hypothesis testing
-
-## Getting Started
-
-1. Clone the repository
-2. Install required dependencies:
-   ```bash
-   pip install pandas matplotlib seaborn scipy
-   ```
-3. Run individual question scripts:
-   ```bash
-   python question_1.py
-   ```
-4. Or explore the Jupyter notebooks for interactive analysis
-
-## Key Insights
-
-- Detailed analysis of customer behavior patterns
-- Revenue optimization opportunities
-- Marketing ROI and effectiveness metrics
-- Customer segmentation strategies
-- Seasonal and daily trend analysis
 
 ## Author
 
